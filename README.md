@@ -9,7 +9,7 @@ The proof and Lean formalization are AI-generated and human-directed. The work i
 For a full-dimensional convex hull of at most twelve points, let $S$ denote boundary area and $V$ volume. Then
 
 $$
-S^3 \geq \frac{1080\sqrt{3}}{7+3\sqrt{5}}\, V^2.
+S^3 \geq \frac{1080\sqrt{3}}{7+3\sqrt{5}} \cdot V^2.
 $$
 
 Equality holds exactly for regular icosahedra. The [fixed-volume theorem](proof/SteinerRigid/Minimum.lean#L46) gives the equivalent minimum-area result. Every convex polyhedron of icosahedral type has twelve vertices. A limit of twenty faces alone would allow other competitors.

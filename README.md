@@ -235,7 +235,9 @@ theorem interior_of_positive (hv : 0 < volume (hull X)) : (interior (hull X)).No
 
 ## Source and verification
 
-The [Palomar branch](https://github.com/laurits-rognerud/steiner-icosahedron/tree/palomar) contains the module migration and three separate comparison targets. The original release and checks described below refer to [v1.0.0](https://github.com/laurits-rognerud/steiner-icosahedron/releases/tag/v1.0.0).
+The [Palomar branch](https://github.com/laurits-rognerud/steiner-icosahedron/tree/palomar) contains the module migration. On 26 December 2026 the [full mechanical preflight](https://github.com/laurits-rognerud/steiner-icosahedron/actions/runs/51956279639) passed for [commit `0102a20`](https://github.com/laurits-rognerud/steiner-icosahedron/tree/0102a20b659a5cf5248231ec3b1775927d443d69). Comparator checked all three [statements](https://github.com/laurits-rognerud/steiner-icosahedron/blob/0102a20b659a5cf5248231ec3b1775927d443d69/proof/Challenge.lean). Lean, con-ron and Nanoda accepted the solution. The [mechanical report](verification/palomar-preflight.json) records no warnings or errors. Registry review and registration are separate steps.
+
+The following checks apply to the [original v1.0.0 release](https://github.com/laurits-rognerud/steiner-icosahedron/releases/tag/v1.0.0).
 
 The [reviewed source archive](verification/rebuild/Steiner-Reviewed-Lean.zip) has SHA-256 `94767fd3bbe5353d92010e720d16e46c0a6976145eeeef779e64b46d3e7eead3`. Its contents match [proof/](proof/) byte for byte. The [manifest](proof/SHA256SUMS) lists **251 files**, including **215 Lean files**. These comprise 208 project modules, three supplemental files and four Lean scripts. The manifest itself is the 252nd archive entry.
 

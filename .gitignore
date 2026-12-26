@@ -1,0 +1,12 @@
+.lake/
+*.olean
+*.olean.*
+*.ilean
+*.ir
+*.export
+steiner-check-*/
+__pycache__/
+*.py[cod]
+.DS_Store
+.vscode/
+.env

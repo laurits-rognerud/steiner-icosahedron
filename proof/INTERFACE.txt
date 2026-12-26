@@ -1,0 +1,1085 @@
+def SteinerVolume.Exposed.{u_1} : {ι : Type u_1} → (ι → E) → (ι → ℝ) → Prop :=
+fun {ι} n b => ∀ (i : ι), ∃ x, inner ℝ (n i) x = b i ∧ ∀ (j : ι), j ≠ i → inner ℝ (n j) x < b j
+def SteinerVolume.InteriorPoint.{u_1} : {ι : Type u_1} → (ι → E) → (ι → ℝ) → Prop :=
+fun {ι} n b => ∃ o, ∀ (j : ι), inner ℝ (n j) o < b j
+def SteinerVolume.body.{u_1} : {ι : Type u_1} → (ι → E) → (ι → ℝ) → Set E :=
+fun {ι} n b => {p | ∀ (i : ι), inner ℝ (n i) p ≤ b i}
+def SteinerVolume.face.{u_1} : {ι : Type u_1} → (ι → E) → (ι → ℝ) → ι → Set F :=
+fun {ι} n b i => {z | join (n i) (b i, z) ∈ body n b}
+def SteinerVolume.area.{u_1} : {ι : Type u_1} → (ι → E) → (ι → ℝ) → ι → ℝ :=
+fun {ι} n b i => MeasureTheory.volume.real (face n b i)
+def SteinerVolume.shift.{u_1} : {ι : Type u_1} → (ι → ℝ) → (ι → ℝ) → ℝ → ι → ℝ :=
+fun {ι} b v t i => b i + t * v i
+def SteinerVolume.W.{u_1} : {ι : Type u_1} → (ι → E) → (ι → ℝ) → (ι → ℝ) → ℝ → ℝ :=
+fun {ι} n b v t => MeasureTheory.volume.real (body n (shift b v t))
+@[reducible] def SteinerVolume.Cuts.{u_1} : {ι : Type u_1} → (ι → E) → ι → Type (max 0 u_1) :=
+fun {ι} n i => { j // j ≠ i ∧ tangent (n i) (n j) ≠ 0 }
+def SteinerVolume.commonFace.{u_1} : {ι : Type u_1} → (ι → E) → (ι → ℝ) → ι → ι → Set E :=
+fun {ι} n b i j => {x | x ∈ body n b ∧ inner ℝ (n i) x = b i ∧ inner ℝ (n j) x = b j}
+def SteinerVolume.edgeLength.{u_1} : {ι : Type u_1} → (n : ι → E) → (ι → ℝ) → (i : ι) → Cuts n i → ℝ :=
+fun {ι} n b i j => MeasureTheory.volume.real (edgeMap n b i j ⁻¹' commonFace n b i ↑j)
+def SteinerVolume.offset.{u_1} : {ι : Type u_1} → (n : ι → E) → (ι → ℝ) → (i : ι) → Cuts n i → ℝ :=
+fun {ι} n v i j => (v ↑j - inner ℝ (n i) (n ↑j) * v i) / ‖tangent (n i) (n ↑j)‖
+def SteinerVolume.mixedArea.{u_1} : {ι : Type u_1} → [Fintype ι] → (ι → E) → (ι → ℝ) → (ι → ℝ) → ι → ℝ :=
+fun {ι} [Fintype ι] n b v i => (∑ j, edgeLength n b i j * offset n v i j) / 2
+def SteinerVolume.weighted.{u_1} : {ι : Type u_1} → [Fintype ι] → (ι → E) → (ι → ℝ) → (ι → ℝ) → ℝ :=
+fun {ι} [Fintype ι] n b v => ∑ i, v i * area n b i
+def SteinerVolume.supports.{u_1} : {ι : Type u_1} → (ι → E) → (ι → ℝ) → ι → ℝ :=
+fun {ι} n d i => sSup ((fun x => inner ℝ (n i) x) '' body n d)
+SteinerVolume.plane_isometry (n : E) (s : ℝ) : Isometry fun z => join n (s, z)
+SteinerVolume.plane_range {n : E} (hn : ‖n‖ = 1) (s : ℝ) : (Set.range fun z => join n (s, z)) = {x | inner ℝ n x = s}
+SteinerVolume.sine_sq {n m : E} (hn : ‖n‖ = 1) (hm : ‖m‖ = 1) : ‖tangent n m‖ ^ 2 = 1 - inner ℝ n m ^ 2
+SteinerVolume.edge_isometry.{u_1} {ι : Type u_1} (n : ι → E) (b : ι → ℝ) (i : ι) (j : Cuts n i) :
+  Isometry (edgeMap n b i j)
+SteinerVolume.edge_image.{u_1} {ι : Type u_1} {n : ι → E} {b : ι → ℝ} {i : ι} (hn : ‖n i‖ = 1) (j : Cuts n i) :
+  edgeMap n b i j '' edgeMap n b i j ⁻¹' commonFace n b i ↑j = commonFace n b i ↑j
+SteinerVolume.vertex_length_zero.{u_1} {ι : Type u_1} {n : ι → E} {b : ι → ℝ} {i : ι} (j : Cuts n i)
+  (h : (commonFace n b i ↑j).Subsingleton) : edgeLength n b i j = 0
+SteinerVolume.traces_separate.{u_1} {ι : Type u_1} {n : ι → E} {b : ι → ℝ} {i j k : ι} (hs : Exposed n b)
+  (hn : ‖n i‖ = 1) (hj : j ≠ i) (hk : k ≠ i) (hkj : k ≠ j) :
+  {x |
+      inner ℝ (tangent (n i) (n j)) x = b j - inner ℝ (n i) (n j) * b i ∧
+        inner ℝ (tangent (n i) (n k)) x = b k - inner ℝ (n i) (n k) * b i}.Subsingleton
+SteinerVolume.first_variation.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ} (v : ι → ℝ)
+  (hn : ∀ (i : ι), ‖n i‖ = 1) (hc : IsCompact (body n b)) (hi : InteriorPoint n b) (hs : Exposed n b) :
+  HasDerivAt (W n b v) (∑ i, v i * area n b i) 0
+SteinerVolume.first_variation_near.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ} (v : ι → ℝ)
+  (hn : ∀ (i : ι), ‖n i‖ = 1) (hc : IsCompact (body n b)) (hi : InteriorPoint n b) (hs : Exposed n b) :
+  ∀ᶠ (t : ℝ) in nhds 0, HasDerivAt (W n b v) (∑ i, v i * area n (shift b v t) i) t
+SteinerVolume.facet_variation.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ} (v : ι → ℝ)
+  (hn : ∀ (i : ι), ‖n i‖ = 1) (hc : IsCompact (body n b)) (hs : Exposed n b) (i : ι) :
+  HasDerivAt (fun t => area n (shift b v t) i) (2 * mixedArea n b v i) 0
+SteinerVolume.second_variation.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ} (v : ι → ℝ)
+  (hn : ∀ (i : ι), ‖n i‖ = 1) (hc : IsCompact (body n b)) (hi : InteriorPoint n b) (hs : Exposed n b) :
+  HasDerivAt (deriv (W n b v)) (2 * ∑ i, v i * mixedArea n b v i) 0
+SteinerVolume.pyramid.{u_1} {ι : Type u_1} {n : ι → E} {b : ι → ℝ} [Fintype ι] (hn : ∀ (i : ι), ‖n i‖ = 1)
+  (hc : IsCompact (body n b)) (hi : InteriorPoint n b) (hs : Exposed n b) :
+  weighted n b b = 3 * MeasureTheory.volume.real (body n b)
+SteinerVolume.volume_comparison.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ} (v : ι → ℝ)
+  (hn : ∀ (i : ι), ‖n i‖ = 1) (hc : IsCompact (body n b)) (hi : InteriorPoint n b) (hs : Exposed n b) {Q : Set E}
+  (hQ : IsCompact Q) (hne : Q.Nonempty) (hv : Q ⊆ body n v) :
+  MeasureTheory.volume.real Q ≤ weighted n b v ^ 3 / (27 * MeasureTheory.volume.real (body n b) ^ 2)
+SteinerVolume.mixed_comparison.{u_1} {ι : Type u_1} {n : ι → E} {b : ι → ℝ} [Fintype ι] (v : ι → ℝ)
+  (hn : ∀ (i : ι), ‖n i‖ = 1) (hc : IsCompact (body n b)) (hi : InteriorPoint n b) (hs : Exposed n b) :
+  ∑ i, v i * mixedArea n b v i ≤ weighted n b v ^ 2 / (3 * MeasureTheory.volume.real (body n b))
+SteinerVolume.compact_other.{u_1} {ι : Type u_1} {n : ι → E} {b : ι → ℝ} [Fintype ι] (hb : ∀ (i : ι), 0 < b i)
+  (hc : IsCompact (body n b)) (d : ι → ℝ) : IsCompact (body n d)
+SteinerVolume.supports_pos.{u_1} {ι : Type u_1} {n : ι → E} [Fintype ι] {d : ι → ℝ} (hn : ∀ (i : ι), ‖n i‖ = 1)
+  (hd : ∀ (i : ι), 0 < d i) (hc : IsCompact (body n d)) (i : ι) : 0 < supports n d i
+SteinerVolume.supports_le.{u_1} {ι : Type u_1} {n : ι → E} {d : ι → ℝ} (hc : IsCompact (body n d))
+  (hne : (body n d).Nonempty) (i : ι) : supports n d i ≤ d i
+SteinerVolume.tighten.{u_1} {ι : Type u_1} {n : ι → E} {d : ι → ℝ} (hc : IsCompact (body n d))
+  (hne : (body n d).Nonempty) : body n (supports n d) = body n d
+SteinerVolume.support_comparison.{u_1} {ι : Type u_1} {n : ι → E} {b : ι → ℝ} [Fintype ι] (hn : ∀ (i : ι), ‖n i‖ = 1)
+  (hb : ∀ (i : ι), 0 < b i) (hc : IsCompact (body n b)) (hs : Exposed n b) {d : ι → ℝ} (hd : ∀ (i : ι), 0 < d i) :
+  have s := supports n d;
+  have V := MeasureTheory.volume.real (body n b);
+  have w := weighted n b s;
+  MeasureTheory.volume.real (body n d) ≤ w ^ 3 / (27 * V ^ 2) ∧ ∑ i, s i * mixedArea n b s i ≤ w ^ 2 / (3 * V)
+SteinerVolume.PyramidTest.opposite_faces (t : ℝ) :
+  commonFace PyramidTest.N (shift PyramidTest.H PyramidTest.speed t) 0 1 =
+    {x | x.ofLp 0 = 0 ∧ x.ofLp 2 = 1 + t ∧ 4 / 3 * t ≤ x.ofLp 1 ∧ x.ofLp 1 ≤ -(4 / 3) * t ∧ -2 ≤ t ∧ x.ofLp 1 ≤ 5 / 2}
+SteinerVolume.PyramidTest.apex : commonFace PyramidTest.N PyramidTest.H 0 1 = {PyramidTest.xyz 0 0 1}
+SteinerVolume.PyramidTest.opens_left {t : ℝ} (hl : -1 ≤ t) (hr : t < 0) :
+  ¬(commonFace PyramidTest.N (shift PyramidTest.H PyramidTest.speed t) 0 1).Subsingleton
+SteinerVolume.PyramidTest.empty_right {t : ℝ} (ht : 0 < t) :
+  commonFace PyramidTest.N (shift PyramidTest.H PyramidTest.speed t) 0 1 = ∅
+SteinerVolume.PyramidTest.true_support : supports PyramidTest.N PyramidTest.D 5 = 56 / 15
+SteinerVolume.PyramidTest.actual_variations :
+  HasDerivAt (W PyramidTest.N PyramidTest.H PyramidTest.speed) (weighted PyramidTest.N PyramidTest.H PyramidTest.speed)
+      0 ∧
+    HasDerivAt (deriv (W PyramidTest.N PyramidTest.H PyramidTest.speed))
+      (2 * ∑ i, PyramidTest.speed i * mixedArea PyramidTest.N PyramidTest.H PyramidTest.speed i) 0
+SteinerVolume.PyramidTest.comparison :
+  have s := supports PyramidTest.N PyramidTest.D;
+  have V := MeasureTheory.volume.real (body PyramidTest.N PyramidTest.H);
+  have w := weighted PyramidTest.N PyramidTest.H s;
+  s 5 < PyramidTest.D 5 ∧
+    MeasureTheory.volume.real (body PyramidTest.N PyramidTest.D) ≤ w ^ 3 / (27 * V ^ 2) ∧
+      ∑ i, s i * mixedArea PyramidTest.N PyramidTest.H s i ≤ w ^ 2 / (3 * V)
+structure SteinerSection.Original.{u_1} {ι : Type u_1} (n : ι → E) (b : ι → ℝ) : Prop
+number of parameters: 3
+fields:
+  SteinerSection.Original.unit : ∀ (i : ι), ‖n i‖ = 1
+  SteinerSection.Original.compact : IsCompact (body n b)
+  SteinerSection.Original.inside : InteriorPoint n b
+  SteinerSection.Original.exposed : Exposed n b
+constructor:
+  SteinerSection.Original.mk.{u_1} {ι : Type u_1} {n : ι → E} {b : ι → ℝ} (unit : ∀ (i : ι), ‖n i‖ = 1)
+    (compact : IsCompact (body n b)) (inside : InteriorPoint n b) (exposed : Exposed n b) : Original n b
+@[reducible] def SteinerSection.Sides.{u_1} : {ι : Type u_1} → (ι → E) → (ι → ℝ) → ι → Type (max 0 u_1) :=
+fun {ι} n b i => { j // ¬(commonFace n b i ↑j).Subsingleton }
+def SteinerSection.envelope.{u_1} : {ι : Type u_1} → (ι → E) → (ι → ℝ) → (ι → ℝ) → ι → Set F :=
+fun {ι} n b v i => {z | ∀ (j : Sides n b i), inner ℝ (conormal n i ↑j) z ≤ offset n v i ↑j}
+def SteinerSection.sectionAt.{u_1} : {ι : Type u_1} → (ι → E) → (ι → ℝ) → ι → Set F :=
+fun {ι} n d i => {z | join (n i) (supports n d i, z) ∈ body n d}
+def SteinerSection.homothet : F → ℝ → Set F → Set F :=
+fun z q P => (fun x => z + q • x) '' P
+SteinerSection.section_nonempty.{u_1} {ι : Type u_1} {n : ι → E} {d : ι → ℝ} {i : ι} (hu : ‖n i‖ = 1)
+  (hc : IsCompact (body n d)) (hne : (body n d).Nonempty) : (sectionAt n d i).Nonempty
+SteinerSection.section_subset.{u_1} {ι : Type u_1} {n : ι → E} {d : ι → ℝ} {i : ι} (b : ι → ℝ) (hu : ‖n i‖ = 1)
+  (hc : IsCompact (body n d)) (hne : (body n d).Nonempty) : sectionAt n d i ⊆ envelope n b (supports n d) i
+SteinerSection.planar_comparison {P K : Set F} {R : ℝ → Set F} {m : ℝ} (hc : IsCompact P) (hp : P.Nonempty)
+  (ha : 0 < MeasureTheory.volume.real P) (hk : IsCompact K) (hne : K.Nonempty) (h0 : R 0 = P)
+  (hd : HasDerivAt (fun t => MeasureTheory.volume.real (R t)) (2 * m) 0)
+  (hsub : ∀ᶠ (t : ℝ) in nhdsWithin 0 (Set.Ioi 0), IsCompact (R t) ∧ P + t • K ⊆ R t) :
+  0 ≤ m ∧ MeasureTheory.volume.real K ≤ m ^ 2 / MeasureTheory.volume.real P
+SteinerSection.compact_comparison.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b v : ι → ℝ} {i : ι} (h : Original n b)
+  {K : Set F} (hk : IsCompact K) (hne : K.Nonempty) (hsub : K ⊆ envelope n b v i) :
+  0 ≤ mixedArea n b v i ∧ MeasureTheory.volume.real K ≤ mixedArea n b v i ^ 2 / area n b i
+SteinerSection.support_section.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b d : ι → ℝ} (h : Original n b)
+  (hc : IsCompact (body n d)) (hne : (body n d).Nonempty) (i : ι) :
+  0 ≤ mixedArea n b (supports n d) i ∧
+    MeasureTheory.volume.real (sectionAt n d i) ≤ mixedArea n b (supports n d) i ^ 2 / area n b i
+SteinerSection.equation_three.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b d : ι → ℝ} (hn : ∀ (i : ι), ‖n i‖ = 1)
+  (hb : ∀ (i : ι), 0 < b i) (hc : IsCompact (body n b)) (hs : Exposed n b) (hd : ∀ (i : ι), 0 < d i) (i : ι) :
+  have m := mixedArea n b (supports n d) i;
+  0 ≤ m ∧ MeasureTheory.volume.real (sectionAt n d i) ≤ m ^ 2 / area n b i
+SteinerSection.envelope_bounds.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b d : ι → ℝ} (h : Original n b)
+  (hc : IsCompact (body n d)) (hne : (body n d).Nonempty) (i : ι) :
+  have s := supports n d;
+  have T := envelope n b s i;
+  0 ≤ mixedArea n b s i ∧
+    MeasureTheory.volume.real (sectionAt n d i) ≤ MeasureTheory.volume.real T ∧
+      MeasureTheory.volume.real T ≤ mixedArea n b s i ^ 2 / area n b i
+SteinerSection.mixed_self.{u_1} {ι : Type u_1} {n : ι → E} {b : ι → ℝ} [Fintype ι] (h : Original n b) (i : ι) :
+  mixedArea n b b i = area n b i
+SteinerSection.balance.{u_1} {ι : Type u_1} {n : ι → E} {b : ι → ℝ} [Fintype ι] (h : Original n b) (i : ι) (x : F) :
+  ∑ j, edgeLength n b i j * inner ℝ (conormal n i j) x = 0
+SteinerSection.original_envelope.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ} (h : Original n b) (i : ι) :
+  envelope n b b i = face n b i
+SteinerSection.no_recession.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ} {i : ι} (h : Original n b) {r : F}
+  (hr : ∀ (j : Sides n b i), inner ℝ (conormal n i ↑j) r ≤ 0) : r = 0
+SteinerSection.sides_card.{u_1} {ι : Type u_1} {n : ι → E} {b : ι → ℝ} [Fintype ι] (h : Original n b) (i : ι)
+  {P : ι → Prop} [DecidablePred P] (hp : ∀ (j : ι), j ≠ i ∧ ¬(commonFace n b i j).Subsingleton ↔ P j) :
+  Nat.card (Sides n b i) = (Finset.filter P Finset.univ).card
+SteinerSection.triangle_offsets.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ} {i : ι} (h : Original n b)
+  (hk : Nat.card (Sides n b i) = 3) (v : ι → ℝ) :
+  ∃ z,
+    ∀ (j : Sides n b i),
+      offset n v i ↑j = mixedArea n b v i / area n b i * offset n b i ↑j + inner ℝ (conormal n i ↑j) z
+SteinerSection.triangle_envelope.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b v : ι → ℝ} {i : ι} (h : Original n b)
+  (hk : Nat.card (Sides n b i) = 3) (hne : (envelope n b v i).Nonempty) :
+  (∃ z, envelope n b v i = homothet z (mixedArea n b v i / area n b i) (face n b i)) ∧
+    MeasureTheory.volume.real (envelope n b v i) = mixedArea n b v i ^ 2 / area n b i
+SteinerSection.triangle_support.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b d : ι → ℝ} {i : ι} (h : Original n b)
+  (hk : Nat.card (Sides n b i) = 3) (hc : IsCompact (body n d)) (hne : (body n d).Nonempty) :
+  have s := supports n d;
+  have m := mixedArea n b s i;
+  have a := area n b i;
+  have T := envelope n b s i;
+  sectionAt n d i ⊆ T ∧ (∃ z, T = homothet z (m / a) (face n b i)) ∧ MeasureTheory.volume.real T = m ^ 2 / a
+SteinerSection.triangle_zero.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b v : ι → ℝ} {i : ι} (h : Original n b)
+  (hk : Nat.card (Sides n b i) = 3) (hne : (envelope n b v i).Nonempty) (hz : mixedArea n b v i = 0) :
+  ∃ z, envelope n b v i = {z}
+SteinerSection.sharp.{u_1} {ι : Type u_1} {n : ι → E} {b : ι → ℝ} [Fintype ι] (h : Original n b) (i : ι) :
+  0 < MeasureTheory.volume.real (sectionAt n b i) ∧
+    mixedArea n b (supports n b) i = area n b i ∧
+      MeasureTheory.volume.real (sectionAt n b i) = mixedArea n b (supports n b) i ^ 2 / area n b i
+SteinerSection.Example.three : Nat.card (Sides PyramidTest.N PyramidTest.H 5) = 3
+SteinerSection.Example.collapse :
+  have s := supports PyramidTest.N PyramidTest.D;
+  supports PyramidTest.N PyramidTest.D 5 < PyramidTest.D 5 ∧
+    mixedArea PyramidTest.N PyramidTest.H s 5 = 0 ∧
+      ∃ z,
+        envelope PyramidTest.N PyramidTest.H s 5 = {z} ∧
+          sectionAt PyramidTest.N PyramidTest.D 5 = {z} ∧
+            join (PyramidTest.N 5) (s 5, z) = PyramidTest.xyz (8 / 3) (8 / 3) (-1)
+SteinerSection.Example.strict_example :
+  have s := supports PyramidTest.N Example.small;
+  have a := area PyramidTest.N PyramidTest.H 5;
+  have m := mixedArea PyramidTest.N PyramidTest.H s 5;
+  have T := envelope PyramidTest.N PyramidTest.H s 5;
+  0 < MeasureTheory.volume.real (sectionAt PyramidTest.N Example.small 5) ∧
+    MeasureTheory.volume.real (sectionAt PyramidTest.N Example.small 5) < MeasureTheory.volume.real T ∧
+      MeasureTheory.volume.real T = m ^ 2 / a
+def Steiner.variance.{u_1} : {ι : Type u_1} → [Fintype ι] → (ι → ℝ) → ℝ :=
+fun {ι} [Fintype ι] a => ∑ i, (a i - 1 / 20) ^ 2 + Steiner.missing ι / 400
+structure SteinerSpread.Candidate.{u_1} {ι : Type u_1} [Fintype ι] (n : ι → E) (b : ι → ℝ) (ε : ℝ) : Prop
+number of parameters: 5
+fields:
+  SteinerSpread.Candidate.shape : Original n b
+  SteinerSpread.Candidate.heights : ∀ (i : ι), 0 < b i
+  SteinerSpread.Candidate.count : Fintype.card ι ≤ 20
+  SteinerSpread.Candidate.surface : ∑ i, area n b i = 1
+  SteinerSpread.Candidate.nonneg : 0 ≤ ε
+  SteinerSpread.Candidate.ratio : 1 / MeasureTheory.volume.real (body n b) ^ 2 ≤ Steiner.c * (1 + ε)
+constructor:
+  SteinerSpread.Candidate.mk.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ} {ε : ℝ} (shape : Original n b)
+    (heights : ∀ (i : ι), 0 < b i) (count : Fintype.card ι ≤ 20) (surface : ∑ i, area n b i = 1) (nonneg : 0 ≤ ε)
+    (ratio : 1 / MeasureTheory.volume.real (body n b) ^ 2 ≤ Steiner.c * (1 + ε)) : Candidate n b ε
+def SteinerSpread.slack : ℕ → ℝ :=
+fun N => 3 / 800 * ↑(min (20 - N) 2)
+def SteinerSpread.cutoff : ℕ → ℝ :=
+fun k => (832 + 109 * ↑k) / 100000
+def SteinerSpread.stepSize : ℕ → ℝ :=
+fun k => 11 / 5 * cutoff k
+def SteinerSpread.lowerVol : ℝ → ℝ → ℝ :=
+fun u ξ => 4 * Real.pi * H ^ 3 / 3 - 20 * capVol H 1 - Real.pi * (1 + ξ / u / 60) * (ξ ^ 2 / u)
+SteinerSpread.cap_formula {n : E} (hn : ‖n‖ = 1) {t H : ℝ} (ht : 0 ≤ t) (hH : t ≤ H) :
+  MeasureTheory.volume.real (capSet n H t) = capVol H t
+SteinerSpread.cap_lower.{u_1} {ι : Type u_1} {n : ι → E} {d : ι → ℝ} [Fintype ι] (hn : ∀ (i : ι), ‖n i‖ = 1)
+  (hc : IsCompact (body n d)) (hd : ∀ (i : ι), 0 ≤ d i) {H : ℝ} (hH : 0 ≤ H) :
+  4 * Real.pi * H ^ 3 / 3 - ∑ i, capVol H (d i) ≤ MeasureTheory.volume.real (body n d)
+SteinerSpread.draft_margin :
+  Steiner.V₀ * (1 + 2 * (3 / 800)) * (1 - 1 / 50) ^ 3 + 1 / 400 < lowerVol (11 / 1000) (1 / 50)
+SteinerSpread.sharp_margin (k : ℕ) (hk : k ≤ 2) :
+  Steiner.V₀ * (1 + 3 / 800 * ↑k) * (1 - stepSize k) ^ 3 + 1 / 50000 < lowerVol (cutoff k) (stepSize k)
+SteinerSpread.twenty_margin :
+  Steiner.V₀ * (1 + 0) * (1 - 11 / 5 * (8317 / 1000000)) ^ 3 + 1 / 250000 <
+    lowerVol (8317 / 1000000) (11 / 5 * (8317 / 1000000))
+SteinerSpread.equation_four.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b d : ι → ℝ} {ε : ℝ} (h : Candidate n b ε)
+  (hd : ∀ (i : ι), 0 < d i) :
+  have s := supports n d;
+  have w := weighted n b d;
+  MeasureTheory.volume.real (body n d) ≤ Steiner.V₀ * (1 + ε) * w ^ 3 ∧
+    ∑ i, s i * mixedArea n b s i ≤ M * √(1 + ε) * w ^ 2
+SteinerSpread.spread.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ} (hn : ∀ (i : ι), ‖n i‖ = 1)
+  (hb : ∀ (i : ι), 0 < b i) (hc : IsCompact (body n b)) (hs : Exposed n b) (hk : Fintype.card ι ≤ 20)
+  (ha : ∑ i, area n b i = 1)
+  (hI : 1 / MeasureTheory.volume.real (body n b) ^ 2 ≤ Steiner.c * (1 + slack (Fintype.card ι))) :
+  ∑ j, (pad (area n b) j - 1 / 20) ^ 2 = ∑ i, area n b i ^ 2 - 1 / 20 ∧
+    Steiner.variance (area n b) < 11 / 1000 ∧ Steiner.variance (area n b) < cutoff (min (20 - Fintype.card ι) 2)
+SteinerSpread.uniform_spread.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ}
+  (h : Candidate n b (slack (Fintype.card ι))) : Steiner.variance (area n b) < 21 / 2000
+SteinerSpread.twenty_spread.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ} (h : Candidate n b 0) :
+  Steiner.variance (area n b) < 8317 / 1000000
+SteinerSpread.facet_count.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ}
+  (h : Candidate n b (slack (Fintype.card ι))) : 17 ≤ Fintype.card ι
+SteinerSpread.seventeen_faces.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ}
+  (h : Candidate n b (slack (Fintype.card ι))) (hc : Fintype.card ι = 17) (i : ι) :
+  191 / 10000 < area n b i ∧ area n b i < 1971 / 20000
+SteinerSpread.eighteen_faces.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ}
+  (h : Candidate n b (slack (Fintype.card ι))) (hc : Fintype.card ι = 18) (i : ι) : area n b i < 1239 / 10000
+SteinerSpread.nineteen_faces.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ}
+  (h : Candidate n b (slack (Fintype.card ι))) (hc : Fintype.card ι = 19) (i : ι) : area n b i < 13277 / 100000
+SteinerSpread.twenty_faces.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ}
+  (h : Candidate n b (slack (Fintype.card ι))) (hc : Fintype.card ι = 20) (i : ι) : area n b i < 5 / 36
+SteinerSpread.strengthened_five.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ}
+  (h : Candidate n b (slack (Fintype.card ι))) (i : ι) :
+  0 < area n b i ∧ area n b i < 5 / 36 ∧ 0 < scaledArea (area n b i) ∧ scaledArea (area n b i) < 5 / 3
+SteinerSpread.equation_five.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ}
+  (h : Candidate n b (slack (Fintype.card ι))) (i : ι) :
+  0 < area n b i ∧ area n b i < 49 / 320 ∧ scaledArea (area n b i) < 7 / 4
+SteinerSpread.distance_range.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b d : ι → ℝ}
+  (h : Candidate n b (slack (Fintype.card ι))) {f : ι → ℝ} (hf : ∀ (i : ι), f i ∈ Set.Icc 0 (3 / 50))
+  (ht : ∀ (i : ι), d i = 1 - 14 / 5 * (area n b i - 1 / 20) - f i) (i : ι) : 311 / 450 < d i ∧ d i < 114 / 100
+SteinerSpread.radius_range.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b d : ι → ℝ}
+  (h : Candidate n b (slack (Fintype.card ι))) (hd : ∀ (i : ι), 0 < d i) {Z : ι → ℝ} (hz : ∀ (i : ι), 0 < Z i) (i : ι) :
+  0 ≤ radius n b d Z i ∧ radius n b d Z i < 63 / 50
+SteinerSpread.charge_bound.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b d : ι → ℝ}
+  (h : Candidate n b (slack (Fintype.card ι))) (hd : ∀ (i : ι), 0 < d i) {Z : ι → ℝ} (hz : ∀ (i : ι), 0 < Z i) :
+  ∑ i, charge n b d Z i ≤ Steiner.μ₀ * √(1 + slack (Fintype.card ι)) * weighted n b d ^ 2
+SteinerSpread.close_with_spread.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b d : ι → ℝ}
+  (h : Candidate n b (slack (Fintype.card ι))) (f Z g allowance : ι → ℝ)
+  (ht : ∀ (i : ι), d i = 1 - 14 / 5 * (area n b i - 1 / 20) - f i) (hf : ∀ (i : ι), f i ∈ Set.Icc 0 (3 / 50))
+  (hz : ∀ (i : ι), 0 < Z i) (hradial : Steiner.ball ≤ MeasureTheory.volume.real (body n d) + ∑ i, g i)
+  (hallow : ∀ (i : ι), 0 ≤ allowance i) (hcount : ∑ i, allowance i ≤ 3 / 100 * Steiner.missing ι)
+  (hface :
+    ∀ (i : ι),
+      Steiner.phi Steiner.V₀ Steiner.μ₀ Steiner.ball (area n b i) (f i) (d i) (charge n b d Z i) (g i) ≤ allowance i) :
+  Fintype.card ι = 20 ∧
+    Steiner.ball = MeasureTheory.volume.real (body n d) + ∑ i, g i ∧
+      ∀ (i : ι),
+        allowance i = 0 ∧
+          Steiner.phi Steiner.V₀ Steiner.μ₀ Steiner.ball (area n b i) (f i) (d i) (charge n b d Z i) (g i) = 0
+def SteinerRadial.depth : ℝ → F → ℝ :=
+fun t y => √(t ^ 2 + ‖y‖ ^ 2)
+def SteinerRadial.J : ℝ → ℝ → F → ℝ :=
+fun H t y => t / 3 * max (H ^ 3 / depth t y ^ 3 - 1) 0
+def SteinerRadial.flux : ℝ → ℝ → Set F → ℝ :=
+fun H t D => ∫ (y : F) in D, J H t y
+def SteinerRadial.rays : ℝ → ℝ → Set F → Set (ℝ × F) :=
+fun H t D => {p | p.2 ∈ D ∧ t ≤ p.1 ∧ p.1 * depth t p.2 ≤ H * t}
+def SteinerRadial.stretch : ℝ → ℝ × F → ℝ × F :=
+fun t p => (p.1, (p.1 / t) • p.2)
+def SteinerRadial.sector : E → ℝ → ℝ → Set F → Set E :=
+fun n H t D => join n '' stretch t '' rays H t D
+def SteinerRadial.contribution.{u_1} : {ι : Type u_1} → (ι → E) → (ι → ℝ) → ℝ → ι → ℝ :=
+fun {ι} n d H i => flux H (d i) (face n d i)
+def SteinerRadial.Y : ℝ → ℝ → ℝ :=
+fun H t => √(H ^ 2 - t ^ 2)
+def SteinerRadial.disk : ℝ → Set F :=
+fun b => Metric.closedBall 0 b
+def SteinerRadial.diskG : ℝ → ℝ → ℝ → ℝ :=
+fun H t b => flux H t (disk b)
+def SteinerRadial.triangle : ℝ → Set F :=
+fun b => {z | z.ofLp 0 ≤ b ∧ √3 * |z.ofLp 1| ≤ z.ofLp 0 + 2 * b}
+def SteinerRadial.triangleG : ℝ → ℝ → ℝ → ℝ :=
+fun H t b => flux H t (triangle b)
+def SteinerRadial.Dominated : Set F → Set F → Prop :=
+fun A B => ∀ (r : ℝ), 0 ≤ r → MeasureTheory.volume.real (A ∩ disk r) ≤ MeasureTheory.volume.real (B ∩ disk r)
+def SteinerRadial.outerFace.{u_1} : {ι : Type u_1} → (ι → E) → (ι → ℝ) → (ι → ℝ) → ι → Set F :=
+fun {ι} n b d i => envelope n b (supports n d) i
+def SteinerRadial.raw.{u_1} : {ι : Type u_1} → [Fintype ι] → (ι → E) → (ι → ℝ) → (ι → ℝ) → ι → ℝ → ℝ :=
+fun {ι} [Fintype ι] n b d i z => mixedArea n b (supports n d) i / (scaledArea (area n b i) * z)
+def SteinerRadial.TriangleComparison.{u_1} : {ι : Type u_1} → (ι → E) → (ι → ℝ) → Prop :=
+fun {ι} n b =>
+  ∀ (i : ι),
+    Nat.card (Sides n b i) = 3 →
+      ∀ (z : F) (q u : ℝ),
+        0 ≤ q →
+          0 ≤ u →
+            MeasureTheory.volume.real (homothet z q (face n b i)) = MeasureTheory.volume.real (triangle u) →
+              Dominated (homothet z q (face n b i)) (triangle u)
+def SteinerRadial.modelZ.{u_1} : {ι : Type u_1} → (ι → E) → (ι → ℝ) → ι → ℝ :=
+fun {ι} n b i => if Nat.card (Sides n b i) = 3 then triangleZ else diskZ
+def SteinerRadial.modelRadius.{u_1} : {ι : Type u_1} → [Fintype ι] → (ι → E) → (ι → ℝ) → (ι → ℝ) → ι → ℝ :=
+fun {ι} [Fintype ι] n b d i => radius n b d (modelZ n b) i
+def SteinerRadial.modelG.{u_1} : {ι : Type u_1} → [Fintype ι] → (ι → E) → (ι → ℝ) → (ι → ℝ) → ι → ℝ :=
+fun {ι} [Fintype ι] n b d i =>
+  if Nat.card (Sides n b i) = 3 then triangleG Steiner.R (d i) (modelRadius n b d i)
+  else diskG Steiner.R (d i) (modelRadius n b d i)
+def SteinerRadial.budget.{u_1} : {ι : Type u_1} → (ι → E) → (ι → ℝ) → ι → ℝ :=
+fun {ι} n b i => if Nat.card (Sides n b i) = 3 then 0 else 3 / 100
+def SteinerRadial.diskCount.{u_1} : {ι : Type u_1} → [Fintype ι] → (ι → E) → (ι → ℝ) → ℕ :=
+fun {ι} [Fintype ι] n b => {i | Nat.card (Sides n b i) ≠ 3}.card
+def SteinerRadial.score.{u_1} : {ι : Type u_1} → [Fintype ι] → (ι → E) → (ι → ℝ) → (ι → ℝ) → (ι → ℝ) → ι → ℝ :=
+fun {ι} [Fintype ι] n b d f i =>
+  Steiner.phi Steiner.V₀ Steiner.μ₀ Steiner.ball (area n b i) (f i) (d i) (charge n b d (modelZ n b) i) (modelG n b d i)
+SteinerRadial.radial_integral {t H : ℝ} (hH : 0 ≤ H) (ht : 0 < t) (y : F) :
+  ∫ (s : ℝ) in Set.Icc t (H * t / depth t y), (s / t) ^ 2 = J H t y
+SteinerRadial.sector_volume {t H : ℝ} {D : Set F} (n : E) (hH : 0 ≤ H) (ht : 0 < t) (hc : IsCompact D) :
+  MeasureTheory.volume.real (sector n H t D) = flux H t D
+SteinerRadial.first_hit.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {d : ι → ℝ} {x : E} (hd : ∀ (i : ι), 0 < d i)
+  (hx : x ∉ body n d) : ∃ i r, 1 < r ∧ r⁻¹ • x ∈ body n d ∧ inner ℝ (n i) (r⁻¹ • x) = d i
+SteinerRadial.radial_cover.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {d : ι → ℝ} (H : ℝ) (hn : ∀ (i : ι), ‖n i‖ = 1)
+  (hd : ∀ (i : ι), 0 < d i) : Metric.closedBall 0 H \ body n d ⊆ ⋃ i, sector (n i) H (d i) (face n d i)
+SteinerRadial.clipped_bound.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {d : ι → ℝ} {H : ℝ} (hH : 0 ≤ H)
+  (hn : ∀ (i : ι), ‖n i‖ = 1) (hd : ∀ (i : ι), 0 < d i) (hc : IsCompact (body n d)) :
+  4 * Real.pi * H ^ 3 / 3 ≤ MeasureTheory.volume.real (body n d ∩ Metric.closedBall 0 H) + ∑ i, contribution n d H i
+SteinerRadial.radial_bound.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {d : ι → ℝ} {H : ℝ} (hH : 0 ≤ H)
+  (hn : ∀ (i : ι), ‖n i‖ = 1) (hd : ∀ (i : ι), 0 < d i) (hc : IsCompact (body n d)) :
+  4 * Real.pi * H ^ 3 / 3 ≤ MeasureTheory.volume.real (body n d) + ∑ i, contribution n d H i
+SteinerRadial.equation_six.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {d : ι → ℝ} (hn : ∀ (i : ι), ‖n i‖ = 1)
+  (hd : ∀ (i : ι), 0 < d i) (hc : IsCompact (body n d)) :
+  Steiner.ball - MeasureTheory.volume.real (body n d) ≤ ∑ i, ∫ (y : F) in face n d i, J Steiner.R (d i) y
+SteinerRadial.patches_null.{u_1} {ι : Type u_1} {n : ι → E} {d : ι → ℝ} {H : ℝ} {i j : ι} (hn : ∀ (k : ι), ‖n k‖ = 1)
+  (hd : ∀ (k : ι), 0 < d k) (hij : n i ≠ n j) :
+  MeasureTheory.AEDisjoint MeasureTheory.volume (patch n d H i) (patch n d H j)
+SteinerRadial.distinct_normals.{u_1} {ι : Type u_1} {n : ι → E} {b : ι → ℝ} (hs : Exposed n b) : Function.Injective n
+SteinerRadial.exact_deficit.{u_1} {ι : Type u_1} {n : ι → E} {d : ι → ℝ} {H : ℝ} [Fintype ι] (hH : 0 ≤ H)
+  (hn : ∀ (i : ι), ‖n i‖ = 1) (hd : ∀ (i : ι), 0 < d i) (hc : IsCompact (body n d)) (hi : Function.Injective n) :
+  4 * Real.pi * H ^ 3 / 3 + MeasureTheory.volume.real (body n d \ Metric.closedBall 0 H) =
+    MeasureTheory.volume.real (body n d) + ∑ i, contribution n d H i
+SteinerRadial.equality_iff.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {d : ι → ℝ} {H : ℝ} (hH : 0 ≤ H)
+  (hn : ∀ (i : ι), ‖n i‖ = 1) (hd : ∀ (i : ι), 0 < d i) (hc : IsCompact (body n d)) (hi : Function.Injective n) :
+  4 * Real.pi * H ^ 3 / 3 = MeasureTheory.volume.real (body n d) + ∑ i, contribution n d H i ↔
+    body n d ⊆ Metric.closedBall 0 H
+SteinerRadial.positive_disk {H t : ℝ} (hH : 0 ≤ H) (ht : 0 < t) (y : F) : 0 < J H t y ↔ ‖y‖ < Y H t
+SteinerRadial.disk_comparison {H t b : ℝ} {D : Set F} (hH : 0 ≤ H) (ht : 0 < t) (hb : 0 ≤ b) (hm : MeasurableSet D)
+  (hf : MeasureTheory.volume D ≠ ⊤) :
+  flux H t D + MeasureTheory.volume.real (disk b) * profile H t b ≤
+    diskG H t b + MeasureTheory.volume.real D * profile H t b
+SteinerRadial.disk_max {H t b : ℝ} {D : Set F} (hH : 0 ≤ H) (ht : 0 < t) (hb : 0 ≤ b) (hm : MeasurableSet D)
+  (hf : MeasureTheory.volume D ≠ ⊤) (ha : MeasureTheory.volume.real D ≤ Real.pi * b ^ 2) : flux H t D ≤ diskG H t b
+SteinerRadial.saturated {H t : ℝ} {D : Set F} (ht : 0 < t) (hH : t ≤ H) (hD : disk (Y H t) ⊆ D) :
+  flux H t D = capVol H t
+SteinerRadial.disk_formula {H t b : ℝ} (ht : 0 < t) (hH : t ≤ H) (hb : 0 ≤ b) :
+  diskG H t b =
+    if b < √(H ^ 2 - t ^ 2) then 2 * Real.pi * H ^ 3 / 3 * (1 - t / √(t ^ 2 + b ^ 2)) - Real.pi * t * b ^ 2 / 3
+    else Real.pi * (H - t) ^ 2 * (2 * H + t) / 3
+SteinerRadial.slice_integral {H t : ℝ} {D : Set F} (hH : 0 ≤ H) (ht : 0 < t) (hc : IsCompact D) :
+  ∫ (s : ℝ), sliceArea H t D s = flux H t D
+SteinerRadial.Dominated.flux_le {H t : ℝ} {A B : Set F} (h : Dominated A B) (hH : 0 ≤ H) (ht : 0 < t) (ha : IsCompact A)
+  (hb : IsCompact B) : flux H t A ≤ flux H t B
+SteinerRadial.Dominated.equal_cuts {H t r : ℝ} {A B : Set F} (h : Dominated A B) (hH : 0 ≤ H) (ht : 0 < t)
+  (ha : IsCompact A) (hb : IsCompact B) (he : flux H t A = flux H t B) (hr : 0 < r) (hr' : r < Y H t) :
+  cutArea A r = cutArea B r
+SteinerRadial.Dominated.contains {H t r : ℝ} {A B : Set F} (h : Dominated A B) (hH : 0 ≤ H) (ht : 0 < t)
+  (ha : IsCompact A) (hb : IsCompact B) (he : flux H t A = flux H t B) (hr : 0 < r) (hr' : r < Y H t)
+  (hs : disk r ⊆ B) : disk r ⊆ A
+SteinerRadial.triangle_disk {b : ℝ} (hb : 0 ≤ b) : disk b ⊆ triangle b
+SteinerRadial.triangle_area {b : ℝ} (hb : 0 ≤ b) : MeasureTheory.volume.real (triangle b) = 3 * √3 * b ^ 2
+SteinerRadial.triangle_clip {H t : ℝ} (hH : 0 ≤ H) (ht : 0 < t) (b : ℝ) :
+  triangleG H t (min (Y H t) b) = triangleG H t b
+SteinerRadial.inactive_zero.{u_1} {ι : Type u_1} {n : ι → E} {d : ι → ℝ} {i : ι} (hn : ‖n i‖ = 1)
+  (hc : IsCompact (body n d)) (hne : (body n d).Nonempty) (hs : supports n d i ≠ d i) (H : ℝ) : contribution n d H i = 0
+SteinerRadial.outer_dominated.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b d : ι → ℝ} {i : ι}
+  (h : Candidate n b (slack (Fintype.card ι))) (hd : ∀ (j : ι), 0 < d j) (hc : TriangleComparison n b)
+  (hi : Nat.card (Sides n b i) = 3) : Dominated (outerFace n b d i) (triangle (raw n b d i triangleZ))
+SteinerRadial.disk_face.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b d : ι → ℝ} {i : ι}
+  (h : Candidate n b (slack (Fintype.card ι))) (hd : ∀ (j : ι), 0 < d j) {Z : ι → ℝ} (hz : Z i = diskZ) :
+  contribution n d Steiner.R i ≤ diskG Steiner.R (d i) (radius n b d Z i)
+SteinerRadial.triangle_face.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b d : ι → ℝ} {i : ι}
+  (h : Candidate n b (slack (Fintype.card ι))) (hd : ∀ (j : ι), 0 < d j) {Z : ι → ℝ} (hz : Z i = triangleZ)
+  (hc : TriangleComparison n b) (hi : Nat.card (Sides n b i) = 3) :
+  contribution n d Steiner.R i ≤ triangleG Steiner.R (d i) (radius n b d Z i)
+SteinerRadial.equation_eight.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b d : ι → ℝ}
+  (h : Candidate n b (slack (Fintype.card ι))) (hd : ∀ (j : ι), 0 < d j) (hc : TriangleComparison n b) :
+  Steiner.ball ≤ MeasureTheory.volume.real (body n d) + ∑ i, modelG n b d i ∧
+    ∑ i, charge n b d (modelZ n b) i ≤ Steiner.μ₀ * √(1 + slack (Fintype.card ι)) * weighted n b d ^ 2
+SteinerRadial.model_equality.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b d : ι → ℝ}
+  (h : Candidate n b (slack (Fintype.card ι))) (hd : ∀ (j : ι), 0 < d j) (hc : TriangleComparison n b)
+  (he : Steiner.ball = MeasureTheory.volume.real (body n d) + ∑ i, modelG n b d i) :
+  body n d ⊆ Metric.closedBall 0 Steiner.R ∧ ∀ (i : ι), contribution n d Steiner.R i = modelG n b d i
+SteinerRadial.tight_triangle.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b d : ι → ℝ} {i : ι}
+  (h : Candidate n b (slack (Fintype.card ι))) (hd : ∀ (j : ι), 0 < d j) (hc : TriangleComparison n b)
+  (hi : Nat.card (Sides n b i) = 3) (heq : contribution n d Steiner.R i = modelG n b d i) (hp : 0 < modelRadius n b d i)
+  (hu : modelRadius n b d i < Y Steiner.R (d i)) :
+  disk (modelRadius n b d i) ⊆ face n d i ∧ supports n d i = d i ∧ disk (modelRadius n b d i) ⊆ outerFace n b d i
+SteinerRadial.close_with_radial.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b d : ι → ℝ}
+  (h : Candidate n b (slack (Fintype.card ι))) (f : ι → ℝ)
+  (ht : ∀ (i : ι), d i = 1 - 14 / 5 * (area n b i - 1 / 20) - f i) (hf : ∀ (i : ι), f i ∈ Set.Icc 0 (3 / 50))
+  (hc : TriangleComparison n b) (hk : diskCount n b ≤ 20 - Fintype.card ι)
+  (hface : ∀ (i : ι), score n b d f i ≤ budget n b i) :
+  Fintype.card ι = 20 ∧
+    body n d ⊆ Metric.closedBall 0 Steiner.R ∧
+      ∀ (i : ι),
+        Nat.card (Sides n b i) = 3 ∧
+          score n b d f i = 0 ∧
+            contribution n d Steiner.R i = modelG n b d i ∧
+              (0 < modelRadius n b d i →
+                modelRadius n b d i < Y Steiner.R (d i) →
+                  disk (modelRadius n b d i) ⊆ face n d i ∧
+                    supports n d i = d i ∧ disk (modelRadius n b d i) ⊆ outerFace n b d i)
+SteinerRadial.regular_sections.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b d : ι → ℝ}
+  (h : Candidate n b (slack (Fintype.card ι))) (f : ι → ℝ)
+  (ht : ∀ (i : ι), d i = 1 - 14 / 5 * (area n b i - 1 / 20) - f i) (hf : ∀ (i : ι), f i ∈ Set.Icc 0 (3 / 50))
+  (hc : TriangleComparison n b) (hk : diskCount n b ≤ 20 - Fintype.card ι)
+  (hface : ∀ (i : ι), score n b d f i ≤ budget n b i)
+  (hzero : ∀ (i : ι), Nat.card (Sides n b i) = 3 → score n b d f i = 0 → d i = 1 ∧ modelRadius n b d i = Steiner.r) :
+  Fintype.card ι = 20 ∧
+    body n d ⊆ Metric.closedBall 0 Steiner.R ∧
+      ∀ (i : ι),
+        Nat.card (Sides n b i) = 3 ∧
+          d i = 1 ∧
+            supports n d i = 1 ∧
+              disk Steiner.r ⊆ face n d i ∧
+                disk Steiner.r ⊆ outerFace n b d i ∧ ∀ (j : Cuts n i), Steiner.r ≤ offset n d i j
+SteinerRadial.inactive_example (H' : ℝ) :
+  supports PyramidTest.N PyramidTest.D 5 = 56 / 15 ∧
+    face PyramidTest.N PyramidTest.D 5 = ∅ ∧ contribution PyramidTest.N PyramidTest.D H' 5 = 0
+def SteinerTriangle.filled : F → F → F → Set F :=
+fun A B C => (fun p => p.1 • A + p.2.1 • B + p.2.2 • C) '' SteinerTriangle.weights
+SteinerTriangle.filled_mem {A B C z : F} :
+  z ∈ SteinerTriangle.filled A B C ↔ ∃ x y w, 0 ≤ x ∧ 0 ≤ y ∧ 0 ≤ w ∧ x + y + w = 1 ∧ x • A + y • B + w • C = z
+def SteinerTriangle.Centered : Set F → ℝ → Prop :=
+fun T b => ∃ U, T = ⇑U ⁻¹' triangle b
+SteinerTriangle.centered_cut {a c e l u w : ℝ} (hac : a < c) (hw : 0 < w) (he : u - l = 2 * w) (r : ℝ) :
+  MeasureTheory.volume (SteinerTriangle.plate a c e l u ∩ SteinerTriangle.ball2 r) ≤
+    MeasureTheory.volume (SteinerTriangle.iso a c w ∩ SteinerTriangle.ball2 r)
+SteinerTriangle.energy_drop (a c e l u : ℝ) :
+  a ^ 2 + e ^ 2 + 2 * c ^ 2 + l ^ 2 + u ^ 2 = SteinerTriangle.energy (a, c, (u - l) / 2) + e ^ 2 + 2 * ((l + u) / 2) ^ 2
+SteinerTriangle.cut_closed (S : Set SteinerPilot.Pt) (r : ℝ) :
+  IsClosed
+    {p |
+      MeasureTheory.volume (S ∩ SteinerTriangle.ball2 r) ≤
+        MeasureTheory.volume (SteinerTriangle.tent p ∩ SteinerTriangle.ball2 r)}
+SteinerTriangle.minimum {S : Set SteinerPilot.Pt} {m : ℝ} {p : SteinerTriangle.Triple}
+  (hp : SteinerTriangle.eligible S m p) :
+  ∃ q,
+    SteinerTriangle.eligible S m q ∧
+      ∀ (y : SteinerTriangle.Triple),
+        SteinerTriangle.eligible S m y → SteinerTriangle.energy q ≤ SteinerTriangle.energy y
+SteinerTriangle.leg {a c w m : ℝ} {S : Set SteinerPilot.Pt} (hm : 0 < m) (hq : SteinerTriangle.eligible S m (a, c, w))
+  (hmin :
+    ∀ (p : SteinerTriangle.Triple),
+      SteinerTriangle.eligible S m p → SteinerTriangle.energy (a, c, w) ≤ SteinerTriangle.energy p) :
+  a = -2 * c ∧ w ^ 2 = 3 * c ^ 2
+SteinerTriangle.optimal {A B C : SteinerPilot.Pt} {b : ℝ}
+  (hp : 0 < MeasureTheory.volume.real (SteinerTriangle.shape A B C)) (hb : 0 ≤ b)
+  (hm : MeasureTheory.volume.real (SteinerTriangle.shape A B C) = 3 * √3 * b ^ 2) (r : ℝ) :
+  MeasureTheory.volume (SteinerTriangle.shape A B C ∩ SteinerTriangle.ball2 r) ≤
+    MeasureTheory.volume (SteinerPilot.point ⁻¹' triangle b ∩ SteinerTriangle.ball2 r)
+SteinerTriangle.triangle_max {A B C : F} {b : ℝ} (hb : 0 ≤ b)
+  (he : MeasureTheory.volume.real (SteinerTriangle.filled A B C) = MeasureTheory.volume.real (triangle b)) :
+  Dominated (SteinerTriangle.filled A B C) (triangle b)
+SteinerTriangle.side_vertex.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ} {i : ι} (h : Original n b)
+  (hk : Nat.card (Sides n b i) = 3) (j : Sides n b i) :
+  ∃ V, 0 < SteinerTriangle.gap n b i V j ∧ ∀ (k : Sides n b i), k ≠ j → SteinerTriangle.gap n b i V k = 0
+SteinerTriangle.face_filled.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ} {i : ι} (h : Original n b)
+  (hk : Nat.card (Sides n b i) = 3) : ∃ A B C, face n b i = SteinerTriangle.filled A B C
+SteinerTriangle.triangle_comparison.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ} (h : Original n b) :
+  TriangleComparison n b
+SteinerTriangle.equation_eight.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b d : ι → ℝ}
+  (h : Candidate n b (slack (Fintype.card ι))) (hd : ∀ (j : ι), 0 < d j) :
+  Steiner.ball ≤ MeasureTheory.volume.real (body n d) + ∑ i, modelG n b d i ∧
+    ∑ i, charge n b d (modelZ n b) i ≤ Steiner.μ₀ * √(1 + slack (Fintype.card ι)) * weighted n b d ^ 2
+SteinerTriangle.pyramid_triangle (z : F) {q u : ℝ} (hq : 0 ≤ q) (hu : 0 ≤ u)
+  (he :
+    MeasureTheory.volume.real (homothet z q (face PyramidTest.N PyramidTest.H 5)) =
+      MeasureTheory.volume.real (triangle u)) :
+  Dominated (homothet z q (face PyramidTest.N PyramidTest.H 5)) (triangle u)
+SteinerTriangle.triangle_flux {A B C : F} {b H t : ℝ} (hb : 0 ≤ b)
+  (he : MeasureTheory.volume.real (SteinerTriangle.filled A B C) = MeasureTheory.volume.real (triangle b)) (hH : 0 ≤ H)
+  (ht : 0 < t) : flux H t (SteinerTriangle.filled A B C) ≤ flux H t (triangle b)
+SteinerTriangle.chord_rigid {a c e l u b : ℝ} (hb : 0 < b) (ha : a < c) (hl : l < u)
+  (hs : SteinerTriangle.ball2 b ⊆ SteinerTriangle.plate a c e l u) (hm : (c - a) * (u - l) / 2 = 3 * √3 * b ^ 2) :
+  a = -2 * b ∧ c = b ∧ u - l = 2 * √3 * b ∧ u + e = √3 * b
+SteinerTriangle.incircle_rigid {A B C : F} {b : ℝ} (hb : 0 < b)
+  (he : MeasureTheory.volume.real (SteinerTriangle.filled A B C) = MeasureTheory.volume.real (triangle b))
+  (hs : disk b ⊆ SteinerTriangle.filled A B C) : SteinerTriangle.Centered (SteinerTriangle.filled A B C) b
+SteinerTriangle.cuts_closed {H t : ℝ} {P T : Set F} (h : Dominated P T) (hH : 0 ≤ H) (ht : 0 < t) (ha : IsCompact P)
+  (hc : IsCompact T) (he : flux H t P = flux H t T) {s : ℝ} (hs : 0 < s) (hy : s ≤ Y H t) : cutArea P s = cutArea T s
+SteinerTriangle.incircle_iff {A B C : F} {b : ℝ} (hb : 0 < b)
+  (he : MeasureTheory.volume.real (SteinerTriangle.filled A B C) = MeasureTheory.volume.real (triangle b)) :
+  cutArea (SteinerTriangle.filled A B C) b = cutArea (triangle b) b ↔
+    SteinerTriangle.Centered (SteinerTriangle.filled A B C) b
+SteinerTriangle.triangle_flux_iff {A B C : F} {b H t : ℝ} (hb : 0 < b)
+  (he : MeasureTheory.volume.real (SteinerTriangle.filled A B C) = MeasureTheory.volume.real (triangle b)) (hH : 0 ≤ H)
+  (ht : 0 < t) (hy : b ≤ Y H t) :
+  flux H t (SteinerTriangle.filled A B C) = flux H t (triangle b) ↔
+    SteinerTriangle.Centered (SteinerTriangle.filled A B C) b
+SteinerTriangle.triangle_saturated_iff {A B C : F} {b H t : ℝ}
+  (he : MeasureTheory.volume.real (SteinerTriangle.filled A B C) = MeasureTheory.volume.real (triangle b)) (ht : 0 < t)
+  (hp : t < H) (hy : Y H t ≤ b) :
+  flux H t (SteinerTriangle.filled A B C) = flux H t (triangle b) ↔ disk (Y H t) ⊆ SteinerTriangle.filled A B C
+SteinerTriangle.tight_envelope {P T : Set F} {b H t : ℝ} (hb : 0 < b) (hH : 0 ≤ H) (ht : 0 < t) (hy : 2 * b ≤ Y H t)
+  (hp : IsCompact P) (hc : IsCompact T) (hv : Convex ℝ T) (hsub : P ⊆ T)
+  (hm : MeasureTheory.volume.real T = MeasureTheory.volume.real (triangle b)) (hdom : Dominated P (triangle b))
+  (hf : flux H t P = flux H t (triangle b)) : P = T
+SteinerTriangle.tight_section.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b d : ι → ℝ} {i : ι}
+  (h : Candidate n b (slack (Fintype.card ι))) (hd : ∀ (j : ι), 0 < d j) (hi : Nat.card (Sides n b i) = 3)
+  (heq : contribution n d Steiner.R i = modelG n b d i) (hp : 0 < modelRadius n b d i)
+  (hy : 2 * modelRadius n b d i ≤ Y Steiner.R (d i)) :
+  supports n d i = d i ∧ face n d i = outerFace n b d i ∧ SteinerTriangle.Centered (face n d i) (modelRadius n b d i)
+SteinerTriangle.equal_areas.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b d : ι → ℝ}
+  (h : Candidate n b (slack (Fintype.card ι))) (h20 : Fintype.card ι = 20) (f : ι → ℝ)
+  (ht : ∀ (j : ι), d j = 1 - 14 / 5 * (area n b j - 1 / 20) - f j) (hf : ∀ (j : ι), f j ∈ Set.Icc 0 (3 / 50))
+  (hd : ∀ (j : ι), d j = 1) (j : ι) : area n b j = 1 / 20 ∧ f j = 0
+SteinerTriangle.original_scale.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b d : ι → ℝ} {i : ι}
+  (h : Candidate n b (slack (Fintype.card ι))) (hd : ∀ (j : ι), 0 < d j) (hi : Nat.card (Sides n b i) = 3)
+  (ha : area n b i = 1 / 20) (hf : face n d i = outerFace n b d i)
+  (hc : SteinerTriangle.Centered (face n d i) Steiner.r) : ∃ z, face n d i = homothet z (√(3 * Steiner.V₀)) (face n b i)
+SteinerTriangle.exact_ratio.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b d : ι → ℝ}
+  (h : Candidate n b (slack (Fintype.card ι))) (h20 : Fintype.card ι = 20) (hd : ∀ (j : ι), d j = 1)
+  (hc : ∀ (j : ι), SteinerTriangle.Centered (face n d j) Steiner.r) :
+  Steiner.c * MeasureTheory.volume.real (body n b) ^ 2 = 1
+SteinerTriangle.equality_faces.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b d : ι → ℝ}
+  (h : Candidate n b (slack (Fintype.card ι))) (f : ι → ℝ)
+  (ht : ∀ (i : ι), d i = 1 - 14 / 5 * (area n b i - 1 / 20) - f i) (hf : ∀ (i : ι), f i ∈ Set.Icc 0 (3 / 50))
+  (hk : diskCount n b ≤ 20 - Fintype.card ι) (hface : ∀ (i : ι), score n b d f i ≤ budget n b i)
+  (hzero : ∀ (i : ι), Nat.card (Sides n b i) = 3 → score n b d f i = 0 → d i = 1 ∧ modelRadius n b d i = Steiner.r) :
+  Fintype.card ι = 20 ∧
+    Steiner.c * MeasureTheory.volume.real (body n b) ^ 2 = 1 ∧
+      MeasureTheory.volume.real (body n d) = Steiner.V₀ ∧
+        body n d ⊆ Metric.closedBall 0 Steiner.R ∧
+          ∀ (i : ι),
+            Nat.card (Sides n b i) = 3 ∧
+              area n b i = 1 / 20 ∧
+                f i = 0 ∧
+                  d i = 1 ∧
+                    supports n d i = 1 ∧
+                      face n d i = outerFace n b d i ∧
+                        SteinerTriangle.Centered (face n d i) Steiner.r ∧
+                          ∃ z, face n d i = homothet z (√(3 * Steiner.V₀)) (face n b i)
+def SteinerTriangle.LocalBounds.{u_1} : {ι : Type u_1} → [Fintype ι] → (ι → E) → (ι → ℝ) → Prop :=
+fun {ι} [Fintype ι] n b =>
+  diskCount n b ≤ 20 - Fintype.card ι ∧
+    ∃ f d,
+      (∀ (i : ι), d i = 1 - 14 / 5 * (area n b i - 1 / 20) - f i) ∧
+        (∀ (i : ι), f i ∈ Set.Icc 0 (3 / 50)) ∧
+          (∀ (i : ι), score n b d f i ≤ budget n b i) ∧
+            ∀ (i : ι), Nat.card (Sides n b i) = 3 → score n b d f i = 0 → d i = 1 ∧ modelRadius n b d i = Steiner.r
+SteinerTriangle.normalized_bound.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ} (h : Original n b)
+  (hb : ∀ (i : ι), 0 < b i) (hs : ∑ i, area n b i = 1) (hk : Fintype.card ι ≤ 20)
+  (hl : Candidate n b (slack (Fintype.card ι)) → SteinerTriangle.LocalBounds n b) :
+  Steiner.c * (1 + slack (Fintype.card ι)) * MeasureTheory.volume.real (body n b) ^ 2 < 1 ∨
+    Fintype.card ι = 20 ∧
+      Steiner.c * MeasureTheory.volume.real (body n b) ^ 2 = 1 ∧
+        ∀ (i : ι),
+          Nat.card (Sides n b i) = 3 ∧
+            area n b i = 1 / 20 ∧ ∃ z, SteinerTriangle.Centered (homothet z (√(3 * Steiner.V₀)) (face n b i)) Steiner.r
+def SteinerCount.middle : E → Finset E → Finset E :=
+fun v X =>
+  {x ∈ X |
+    (∃ y ∈ X, SteinerCount.altitude v y < SteinerCount.altitude v x) ∧
+      ∃ z ∈ X, SteinerCount.altitude v x < SteinerCount.altitude v z}
+def SteinerCount.onPlane.{u_1} : {ι : Type u_1} → Finset E → (ι → E) → (ι → ℝ) → ι → Finset E :=
+fun {ι} X n b i => {x ∈ X | inner ℝ (n i) x = b i}
+def SteinerCount.edgeGen.{u_1} : {ι : Type u_1} → Finset E → (ι → E) → (ι → ℝ) → ι → ι → Finset E :=
+fun {ι} X n b i j => SteinerCount.onPlane (SteinerCount.onPlane X n b i) n b j
+def SteinerCount.hull : Finset E → Set E :=
+fun X => (convexHull ℝ) ↑X
+def SteinerCount.polar : Finset E → E → Set E :=
+fun X o => {v | ∀ y ∈ X, inner ℝ v (y - o) ≤ 1}
+def SteinerCount.FixedByContacts : Finset E → E → E → Prop :=
+fun X o v => ∀ (w : E), (∀ x ∈ SteinerCount.contacts X o v, inner ℝ w (x - o) = 0) → w = 0
+structure SteinerCount.ModelPoints (X : Finset E) (o : E) (s : ℝ) : Prop
+number of parameters: 3
+fields:
+  SteinerCount.ModelPoints.pos : 0 < s
+  SteinerCount.ModelPoints.radius : ∀ x ∈ X, ‖x - o‖ ^ 2 = s ^ 2 * (1 + SteinerCount.gold ^ 2)
+  SteinerCount.ModelPoints.distances : ∀ x ∈ X,
+      ∀ y ∈ X, x ≠ y → ‖x - y‖ ^ 2 = 4 * s ^ 2 ∨ 4 * SteinerCount.gold ^ 2 * s ^ 2 ≤ ‖x - y‖ ^ 2
+  SteinerCount.ModelPoints.support : ∀ (a : E), ‖a‖ = 1 → ∃ x ∈ X, s < inner ℝ a (x - o)
+constructor:
+  SteinerCount.ModelPoints.mk {X : Finset E} {o : E} {s : ℝ} (pos : 0 < s)
+    (radius : ∀ x ∈ X, ‖x - o‖ ^ 2 = s ^ 2 * (1 + SteinerCount.gold ^ 2))
+    (distances : ∀ x ∈ X, ∀ y ∈ X, x ≠ y → ‖x - y‖ ^ 2 = 4 * s ^ 2 ∨ 4 * SteinerCount.gold ^ 2 * s ^ 2 ≤ ‖x - y‖ ^ 2)
+    (support : ∀ (a : E), ‖a‖ = 1 → ∃ x ∈ X, s < inner ℝ a (x - o)) : SteinerCount.ModelPoints X o s
+def SteinerCount.Prices.{u_1} : {ι : Type u_1} → [Fintype ι] → (ι → E) → (ι → ℝ) → Prop :=
+fun {ι} [Fintype ι] n b =>
+  ∃ f d,
+    (∀ (i : ι), d i = 1 - 14 / 5 * (area n b i - 1 / 20) - f i) ∧
+      (∀ (i : ι), f i ∈ Set.Icc 0 (3 / 50)) ∧
+        (∀ (i : ι), score n b d f i ≤ budget n b i) ∧
+          ∀ (i : ι), Nat.card (Sides n b i) = 3 → score n b d f i = 0 → d i = 1 ∧ modelRadius n b d i = Steiner.r
+def SteinerCount.ScalarInput : Prop :=
+∀ (m : ℕ) (a : Fin m → E) (d : Fin m → ℝ) (Y : Finset E),
+  Y.card ≤ 12 → body a d = (convexHull ℝ) ↑Y → Candidate a d (slack (Fintype.card (Fin m))) → SteinerCount.Prices a d
+def SteinerCount.EquilateralFaces : Set E → ℝ → Prop :=
+fun P S =>
+  ∃ a d,
+    Original a d ∧
+      body a d = P ∧
+        ∀ (i : Fin 20),
+          Nat.card (Sides a d i) = 3 ∧
+            area a d i = S / 20 ∧
+              ∃ z, SteinerTriangle.Centered (homothet z (√(3 * Steiner.V₀) * (√S)⁻¹) (face a d i)) Steiner.r
+def SteinerCount.Classification : Prop :=
+∀ (X : Finset Steiner.Space) (S : ℝ),
+  X.card = 12 →
+    (interior (SteinerCount.hull X)).Nonempty →
+      (∀ x ∈ X, x ∉ SteinerCount.hull (X.erase x)) →
+        0 < S → SteinerCount.EquilateralFaces (SteinerCount.hull X) S → Steiner.Regular (SteinerCount.hull X)
+SteinerCount.choose_height (X : Finset E) : ∃ v, Set.InjOn (SteinerCount.altitude v) ↑X
+SteinerCount.edge_two.{u_1} {ι : Type u_1} {n : ι → E} {b : ι → ℝ} {i j : ι} {X : Finset E}
+  (hX : body n b = (convexHull ℝ) ↑X) (ha : ¬(commonFace n b i j).Subsingleton) :
+  2 ≤ (SteinerCount.edgeGen X n b i j).card
+SteinerCount.plane_limit {v x y z a b c : E} (hv : v ≠ 0) (hx : inner ℝ v x = 0) (hy : inner ℝ v y = 0)
+  (hz : inner ℝ v z = 0) (hax : inner ℝ a x = 0) (hay : inner ℝ a y < 0) (haz : inner ℝ a z < 0) (hbx : inner ℝ b x < 0)
+  (hby : inner ℝ b y = 0) (hbz : inner ℝ b z < 0) (hcx : inner ℝ c x < 0) (hcy : inner ℝ c y < 0)
+  (hcz : inner ℝ c z = 0) : False
+SteinerCount.side_degree.{u_1} {ι : Type u_1} {n : ι → E} {b : ι → ℝ} {X : Finset E} [Fintype ι] (h : Original n b)
+  (hX : body n b = (convexHull ℝ) ↑X) (i : ι) (x : E) :
+  {j | x ∈ SteinerCount.edgeGen X n b i (SteinerCount.opposite j)}.card ≤ 2
+SteinerCount.level_degree.{u_1} {ι : Type u_1} {n : ι → E} {b : ι → ℝ} {X : Finset E} [Fintype ι] (h : Original n b)
+  (hX : body n b = (convexHull ℝ) ↑X) (v x : E) :
+  {i | x ∈ SteinerCount.middle v (SteinerCount.onPlane X n b i)}.card ≤ 2
+SteinerCount.sides_upper.{u_1} {ι : Type u_1} {n : ι → E} {b : ι → ℝ} {X : Finset E} [Fintype ι] (h : Original n b)
+  (hX : body n b = (convexHull ℝ) ↑X) (i : ι) : Nat.card (Sides n b i) ≤ (SteinerCount.onPlane X n b i).card
+SteinerCount.sides_lower.{u_1} {ι : Type u_1} {n : ι → E} {b : ι → ℝ} [Fintype ι] (h : Original n b) (i : ι) :
+  3 ≤ Nat.card (Sides n b i)
+SteinerCount.generator_budget.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ} {X : Finset E} (h : Original n b)
+  (hX : body n b = (convexHull ℝ) ↑X) : ∑ i, ((SteinerCount.onPlane X n b i).card - 2) ≤ 2 * (X.card - 2)
+SteinerCount.side_budget.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ} {X : Finset E} (h : Original n b)
+  (hX : body n b = (convexHull ℝ) ↑X) : ∑ i, (Nat.card (Sides n b i) - 2) ≤ 2 * (X.card - 2)
+SteinerCount.disk_budget.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ} {X : Finset E} (h : Original n b)
+  (hX : body n b = (convexHull ℝ) ↑X) : Fintype.card ι + diskCount n b ≤ 2 * (X.card - 2)
+SteinerCount.twelve.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ} {X : Finset E} (h : Original n b)
+  (hX : body n b = (convexHull ℝ) ↑X) (hx : X.card ≤ 12) : Fintype.card ι ≤ 20 ∧ diskCount n b ≤ 20 - Fintype.card ι
+SteinerCount.saturated_count.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ} {X : Finset E} (h : Original n b)
+  (hX : body n b = (convexHull ℝ) ↑X) (hx : X.card ≤ 12) (hf : Fintype.card ι = 20) :
+  X.card = 12 ∧ ∀ (i : ι), Nat.card (Sides n b i) = 3
+SteinerCount.polar_separates {X : Finset E} {o y : E} (ho : o ∈ interior (SteinerCount.hull X))
+  (hy : y ∉ SteinerCount.hull X) : ∃ v ∈ SteinerCount.polar X o, 1 < inner ℝ v (y - o)
+SteinerCount.max_fixed {X : Finset E} {o v y : E} (hv : v ∈ SteinerCount.polar X o)
+  (hm : ∀ p ∈ SteinerCount.polar X o, inner ℝ p y ≤ inner ℝ v y)
+  (hn : ∀ p ∈ SteinerCount.polar X o, inner ℝ p y = inner ℝ v y → ‖p‖ ^ 2 ≤ ‖v‖ ^ 2) :
+  SteinerCount.FixedByContacts X o v
+SteinerCount.contact_unique {X : Finset E} {o : E} {i j : SteinerCount.Normal X o}
+  (h : SteinerCount.contacts X o ↑i ⊆ SteinerCount.contacts X o ↑j) : i = j
+SteinerCount.represent {X : Finset E} (hi : (interior (SteinerCount.hull X)).Nonempty) :
+  ∃ m n b, Original n b ∧ body n b = SteinerCount.hull X
+SteinerCount.chart_area {P : Set E} (hp : IsClosed P) {f g : F → E} (hf : Isometry f) (hg : Isometry g)
+  (he : Set.range f = Set.range g) : MeasureTheory.volume.real (f ⁻¹' P) = MeasureTheory.volume.real (g ⁻¹' P)
+SteinerCount.chart_index.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ} (h : Original n b) {g : F → E}
+  (hg : Steiner.FacetChart (body n b) g) : ∃ i, Set.range g = Set.range (SteinerCount.chartAt n b i)
+SteinerCount.canonical_surface {m : ℕ} {a : Fin m → E} {d : Fin m → ℝ} (h : Original a d) :
+  Steiner.HasSurface (body a d) m (∑ i, area a d i)
+SteinerCount.surface_match.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ} {m : ℕ} {S : ℝ} (h : Original n b)
+  (hs : Steiner.HasSurface (body n b) m S) : m = Fintype.card ι ∧ S = ∑ i, area n b i
+SteinerCount.surface_exists {X : Finset E} (hi : (interior (SteinerCount.hull X)).Nonempty) :
+  ∃ m S, Steiner.HasSurface (SteinerCount.hull X) m S
+SteinerCount.surface_count {X : Finset E} {m : ℕ} {S : ℝ} (hi : (interior (SteinerCount.hull X)).Nonempty)
+  (hx : X.card ≤ 12) (hs : Steiner.HasSurface (SteinerCount.hull X) m S) :
+  0 < MeasureTheory.volume.real (SteinerCount.hull X) ∧ 0 < S ∧ m ≤ 20 ∧ m ≤ 2 * (X.card - 2)
+SteinerCount.twenty_irredundant {X : Finset E} {S : ℝ} (hx : X.card ≤ 12)
+  (hi : (interior (SteinerCount.hull X)).Nonempty) (hs : Steiner.HasSurface (SteinerCount.hull X) 20 S) (x : E) :
+  x ∈ X → x ∉ SteinerCount.hull (X.erase x)
+SteinerCount.twenty_generators.{u_1} {X : Finset E} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ}
+  (h : Original n b) (hX : body n b = SteinerCount.hull X) (hx : X.card ≤ 12) (hm : Fintype.card ι = 20) (i : ι) :
+  (SteinerCount.onPlane X n b i).card = 3
+SteinerCount.combinatorial_reduction (X : Finset Steiner.Space) (hx : X.card ≤ 12)
+  (hi : (interior ((convexHull ℝ) ↑X)).Nonempty) :
+  have P := (convexHull ℝ) ↑X;
+  (∃ m S, Steiner.HasSurface P m S) ∧
+    ∀ (m : ℕ) (S : ℝ),
+      Steiner.HasSurface P m S →
+        0 < MeasureTheory.volume.real P ∧
+          0 < S ∧
+            m ≤ 20 ∧
+              ∃ a d,
+                Original a d ∧
+                  body a d = P ∧
+                    S = ∑ i, area a d i ∧
+                      ∑ i, (Nat.card (Sides a d i) - 2) ≤ 2 * (X.card - 2) ∧
+                        m + diskCount a d ≤ 2 * (X.card - 2) ∧
+                          diskCount a d ≤ 20 - m ∧
+                            (m = 20 →
+                              X.card = 12 ∧
+                                (∀ x ∈ X, x ∉ SteinerCount.hull (X.erase x)) ∧
+                                  ∀ (i : Fin m), Nat.card (Sides a d i) = 3 ∧ (SteinerCount.onPlane X a d i).card = 3)
+SteinerCount.rebase_original.{u_1} {ι : Type u_1} {n : ι → E} {b : ι → ℝ} {o : E} {q : ℝ} (h : Original n b)
+  (ho : ∀ (i : ι), inner ℝ (n i) o < b i) (hq : 0 < q) : Original n (SteinerCount.rebase n b o q)
+SteinerCount.rebase_surface.{u_1} {ι : Type u_1} {n : ι → E} {b : ι → ℝ} {q : ℝ} [Fintype ι] (h : Original n b) (o : E)
+  (hq : 0 < q) : ∑ i, area n (SteinerCount.rebase n b o q) i = q ^ 2 * ∑ i, area n b i
+SteinerCount.rebased_volume.{u_1} {ι : Type u_1} {q : ℝ} (n : ι → E) (b : ι → ℝ) (o : E) (hq : 0 < q) :
+  MeasureTheory.volume.real (body n (SteinerCount.rebase n b o q)) = q ^ 3 * MeasureTheory.volume.real (body n b)
+SteinerCount.normalized_twelve.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ} {X : Finset E}
+  (h : Original n b) (hX : body n b = (convexHull ℝ) ↑X) (hx : X.card ≤ 12) (hb : ∀ (i : ι), 0 < b i)
+  (hs : ∑ i, area n b i = 1) (hl : Candidate n b (slack (Fintype.card ι)) → SteinerCount.Prices n b) :
+  Steiner.c * (1 + slack (Fintype.card ι)) * MeasureTheory.volume.real (body n b) ^ 2 < 1 ∨
+    Fintype.card ι = 20 ∧
+      Steiner.c * MeasureTheory.volume.real (body n b) ^ 2 = 1 ∧
+        ∀ (i : ι),
+          Nat.card (Sides n b i) = 3 ∧
+            area n b i = 1 / 20 ∧ ∃ z, SteinerTriangle.Centered (homothet z (√(3 * Steiner.V₀)) (face n b i)) Steiner.r
+SteinerCount.hull_bound {X : Finset E} {m : ℕ} {S : ℝ} (hl : SteinerCount.ScalarInput) (hx : X.card ≤ 12)
+  (hi : (interior (SteinerCount.hull X)).Nonempty) (hs : Steiner.HasSurface (SteinerCount.hull X) m S) :
+  Steiner.c * (1 + slack m) * MeasureTheory.volume.real (SteinerCount.hull X) ^ 2 < S ^ 3 ∨
+    m = 20 ∧
+      X.card = 12 ∧
+        Steiner.c * MeasureTheory.volume.real (SteinerCount.hull X) ^ 2 = S ^ 3 ∧
+          SteinerCount.EquilateralFaces (SteinerCount.hull X) S
+SteinerCount.ico_dist {p w : E} (hp : p ∈ Steiner.icoVertices) (hw : w ∈ Steiner.icoVertices) (hne : p ≠ w) :
+  ‖p - w‖ ^ 2 = 4 ∨ 4 * SteinerCount.gold ^ 2 ≤ ‖p - w‖ ^ 2
+SteinerCount.ico_support {w : E} (hw : ‖w‖ = 1) : ∃ p ∈ Steiner.icoVertices, 1 < inner ℝ p w
+SteinerCount.circle_model (T : Finset E) (Y : E → F) {s d : ℝ} (hs : 0 < s) (ht : 2 < T.card)
+  (hr : ∀ p ∈ T, ‖Y p‖ ^ 2 = d) (he : ∀ p ∈ T, ∀ q ∈ T, p ≠ q → ‖Y p - Y q‖ ^ 2 = 4 * s ^ 2) :
+  ∃ c, 0 < c ∧ s ^ 2 = 3 * c ^ 2 ∧ d = 4 * c ^ 2 ∧ ∃ U, ∀ p ∈ T, U (Y p) ∈ triangle c
+SteinerCount.model_chord.{u_1} {ι : Type u_1} {n : ι → E} {b : ι → ℝ} {X : Finset E} {o x y : E} {s : ℝ} {i : ι}
+  (h : Original n b) (hX : body n b = SteinerCount.hull X) (hr : SteinerCount.ModelPoints X o s)
+  (hx : x ∈ SteinerCount.onPlane X n b i) (hy : y ∈ SteinerCount.onPlane X n b i) (hne : x ≠ y) :
+  ‖tangent (n i) (x - o) - tangent (n i) (y - o)‖ ^ 2 = 4 * s ^ 2
+SteinerCount.model_facet.{u_1} {ι : Type u_1} {n : ι → E} {b : ι → ℝ} {X : Finset E} {o : E} {s : ℝ} [Fintype ι]
+  (h : Original n b) (hX : body n b = SteinerCount.hull X) (hr : SteinerCount.ModelPoints X o s) (i : ι) :
+  area n b i ≤ √3 * s ^ 2 ∧ (b i - inner ℝ (n i) o) ^ 2 = s ^ 2 * (SteinerCount.gold + 2 / 3)
+SteinerCount.regular_reverse {P : Set E} {m : ℕ} {S : ℝ} (hi : (interior P).Nonempty) (hs : Steiner.HasSurface P m S)
+  (hc : m ≤ 20) (hr : Steiner.Regular P) : S ^ 3 ≤ Steiner.c * MeasureTheory.volume.real P ^ 2
+SteinerCount.regular_rigidity {X : Finset E} {m : ℕ} {S : ℝ} (hl : SteinerCount.ScalarInput) (hx : X.card ≤ 12)
+  (hi : (interior (SteinerCount.hull X)).Nonempty) (hs : Steiner.HasSurface (SteinerCount.hull X) m S)
+  (hr : Steiner.Regular (SteinerCount.hull X)) :
+  m = 20 ∧
+    X.card = 12 ∧
+      Steiner.c * MeasureTheory.volume.real (SteinerCount.hull X) ^ 2 = S ^ 3 ∧
+        SteinerCount.EquilateralFaces (SteinerCount.hull X) S
+SteinerCount.sharp_hull {X : Finset E} {m : ℕ} {S : ℝ} (hl : SteinerCount.ScalarInput) (hx : X.card ≤ 12)
+  (hi : (interior (SteinerCount.hull X)).Nonempty) (hs : Steiner.HasSurface (SteinerCount.hull X) m S) :
+  Steiner.c * MeasureTheory.volume.real (SteinerCount.hull X) ^ 2 ≤ S ^ 3 ∧
+    (S ^ 3 = Steiner.c * MeasureTheory.volume.real (SteinerCount.hull X) ^ 2 →
+        m = 20 ∧ X.card = 12 ∧ SteinerCount.EquilateralFaces (SteinerCount.hull X) S) ∧
+      (Steiner.Regular (SteinerCount.hull X) →
+          S ^ 3 = Steiner.c * MeasureTheory.volume.real (SteinerCount.hull X) ^ 2) ∧
+        (m < 20 → Steiner.c * (1 + slack m) * MeasureTheory.volume.real (SteinerCount.hull X) ^ 2 < S ^ 3)
+SteinerCount.eleven_gap {X : Finset E} {m : ℕ} {S : ℝ} (hl : SteinerCount.ScalarInput) (hx : X.card ≤ 11)
+  (hi : (interior (SteinerCount.hull X)).Nonempty) (hs : Steiner.HasSurface (SteinerCount.hull X) m S) :
+  m ≤ 18 ∧ Steiner.c * (1 + 3 / 400) * MeasureTheory.volume.real (SteinerCount.hull X) ^ 2 < S ^ 3
+SteinerCount.target_of_inputs (hl : SteinerCount.ScalarInput) (hg : SteinerCount.Classification) : Steiner.Target
+def SteinerScalar.BoundarySigns.{u_1} : {ι : Type u_1} → ℝ → ((ι → ℝ) → ι → ℝ) → Prop :=
+fun {ι} h g => ∀ x ∈ SteinerScalar.cube ι h, ∀ (i : ι), (x i = 0 → g x i ≤ 0) ∧ (x i = h → 0 ≤ g x i)
+def SteinerScalar.cube.{u_2} : (ι : Type u_2) → ℝ → Set (ι → ℝ) :=
+fun ι h => Set.Icc 0 fun x => h
+def SteinerScalar.band.{u_2} : (ι : Type u_2) → Set (ι → ℝ) :=
+fun ι => {d | ∀ (i : ι), 311 / 450 < d i ∧ d i < 114 / 100}
+def SteinerScalar.discount : ℝ → ℝ :=
+fun u => min (3 / 50) (max 0 (3 / 5 * (1 / 4 - u)))
+def SteinerScalar.request.{u_1} : {ι : Type u_1} → (ι → E) → (ι → ℝ) → (ι → ℝ) → ι → ℝ :=
+fun {ι} n b f i => 1 - 14 / 5 * (area n b i - 1 / 20) - f i
+def SteinerScalar.update.{u_1} : {ι : Type u_1} → [Fintype ι] → (ι → E) → (ι → ℝ) → (ι → ℝ) → ι → ℝ :=
+fun {ι} [Fintype ι] n b f i => SteinerScalar.discount (modelRadius n b (SteinerScalar.request n b f) i)
+def SteinerScalar.gap : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ :=
+fun q k p w x b f =>
+  (4.174 * SteinerScalar.distFor x f) ^ 2 -
+    SteinerScalar.lhs k p w x b f ^ 2 * (SteinerScalar.distFor x f ^ 2 + q * b ^ 2)
+def SteinerScalar.dGap : ℝ → ℝ → ℝ → ℝ :=
+SteinerScalar.gap 1 1.0471 0.3929 (3 / 100)
+def SteinerScalar.tGap : ℝ → ℝ → ℝ → ℝ :=
+SteinerScalar.gap 1.654 1.732 0.5053 0
+def SteinerScalar.diskScore : ℝ → ℝ → ℝ :=
+fun x b =>
+  have f := SteinerScalar.discount b;
+  have t := SteinerScalar.distFor x f;
+  Steiner.phi Steiner.V₀ Steiner.μ₀ Steiner.ball (x ^ 2 / 20) f t (price * (t * x * diskZ * b)) (diskG Steiner.R t b)
+def SteinerScalar.triScore : ℝ → ℝ → ℝ :=
+fun x b =>
+  have f := SteinerScalar.discount b;
+  have t := SteinerScalar.distFor x f;
+  Steiner.phi Steiner.V₀ Steiner.μ₀ Steiner.ball (x ^ 2 / 20) f t (price * (t * x * triangleZ * b))
+    (triangleG Steiner.R t b)
+def SteinerScalar.roof : ℝ → ℝ :=
+fun x => if x < 47 / 50 then 53 / 100 else if x < 26 / 25 then 57 / 100 else 3 / 5
+def SteinerScalar.Window : ℝ → ℝ → Prop :=
+fun x b => 4 / 5 ≤ x ∧ x < 67 / 50 ∧ 27 / 100 ≤ b ∧ b < SteinerScalar.roof x
+def SteinerScalar.Central : Prop :=
+∀ (x u : ℝ),
+  SteinerScalar.Window x u →
+    SteinerScalar.centralScore x u ≤ 0 ∧ (SteinerScalar.centralScore x u = 0 → x = 1 ∧ u = Steiner.r)
+def SteinerScalar.angleTerm : ℝ → ℝ → ℝ :=
+fun t x => 2 * Steiner.R ^ 3 * (Real.pi / 3 - Real.arctan (√3 * t / SteinerScalar.rad t x))
+def SteinerScalar.cornerError : ℝ → ℝ → ℝ → ℝ :=
+fun t u x => t / (8 * Steiner.R ^ 2 * √3 * u ^ 2) * SteinerScalar.cut (4 * x ^ 2 - u ^ 2) ^ 3
+def SteinerScalar.cubic : ℝ → ℝ :=
+fun w =>
+  Steiner.ball / 20 + SteinerScalar.tangentPrice * (w - Steiner.r) + 1.05 * (w - Steiner.r) ^ 2 -
+    2 * (w - Steiner.r) ^ 3
+def SteinerScalar.slope : ℝ → ℝ :=
+fun w => SteinerScalar.tangentPrice + (w - Steiner.r) * (2.1 - 6 * (w - Steiner.r))
+def SteinerScalar.safe : ℝ → ℝ → ℝ → ℝ → ℝ → Prop :=
+fun A B C a v => SteinerScalar.quad A B C a v ≤ 0 ∧ (SteinerScalar.quad A B C a v = 0 → a = 0 ∧ v = 0)
+def SteinerScalar.matI : SteinerScalar.RangeI →
+  SteinerScalar.RangeI → SteinerScalar.RangeI × SteinerScalar.RangeI × SteinerScalar.RangeI :=
+fun x b =>
+  have l := SteinerScalar.lI x;
+  have t := SteinerScalar.tI x;
+  have i := SteinerScalar.reciprocal t;
+  have j := SteinerScalar.reciprocal SteinerScalar.sI;
+  have K :=
+    (SteinerScalar.tick 1050000000 - 2 * (b - SteinerScalar.rI - SteinerScalar.rI * l * (x - 1)) * i) *
+        SteinerScalar.sqI i *
+      j;
+  have D := SteinerScalar.hI - SteinerScalar.sqI t;
+  have T :=
+    t * SteinerScalar.positiveI (SteinerScalar.sqI t + 4 * SteinerScalar.sqI b - SteinerScalar.hI) *
+      SteinerScalar.reciprocal (24 * SteinerScalar.hI * D);
+  have N := SteinerScalar.sqI SteinerScalar.rI * SteinerScalar.rI;
+  have A :=
+    SteinerScalar.U0 * SteinerScalar.rI * SteinerScalar.sqI l * i - 2 * N * l +
+              (3 * SteinerScalar.sqI SteinerScalar.rI + 4 * N) * (x + 1) * l +
+            N +
+          SteinerScalar.tick 11900000 * j * SteinerScalar.sqI (x + 1) +
+        K * SteinerScalar.sqI SteinerScalar.rI * SteinerScalar.sqI l +
+      T * SteinerScalar.sqI (t + 1) * SteinerScalar.sqI l;
+  have B :=
+    -SteinerScalar.U0 * l * i - 2 * SteinerScalar.rI * l - 2 * SteinerScalar.sqI SteinerScalar.rI * (1 + l * x) -
+        2 * K * SteinerScalar.rI * l +
+      8 * T * (t + 1) * l * (b + SteinerScalar.rI);
+  have C := -t + K + 16 * T * SteinerScalar.sqI (b + SteinerScalar.rI);
+  (A, B, C)
+def SteinerScalar.matrixCheck : SteinerScalar.RangeI → SteinerScalar.RangeI → Bool :=
+fun x b =>
+  have M := SteinerScalar.matI x b;
+  have A := M.1;
+  have B := M.2.1;
+  have C := M.2.2;
+  have a := x - 1;
+  have v := b - SteinerScalar.rI;
+  decide (A.hi < 0) && decide (C.hi < 0) &&
+      (decide ((SteinerScalar.sqI B - 4 * A * C).hi < 0) || decide ((B * a * v).hi ≤ 0)) ||
+    decide ((A * SteinerScalar.sqI a + B * a * v + C * SteinerScalar.sqI v).hi < 0)
+SteinerScalar.degree_one.{u_1} {ι : Type u_1} {m : ℕ} {f : ι → SteinerScalar.Grid ι → ℤ}
+  (hf : SteinerScalar.Opposite m f) (l : List ι) (hd : l.Nodup) (x : SteinerScalar.Grid ι) (hx : ∀ j ∈ l, x j = 0) :
+  SteinerScalar.total m l x (SteinerScalar.weight f l l) = 1
+SteinerScalar.changing_cell.{u_1} {ι : Type u_1} {m : ℕ} [Fintype ι] {f : ι → SteinerScalar.Grid ι → ℤ}
+  (hf : SteinerScalar.Opposite m f) :
+  ∃ x, (∀ (i : ι), x i < m) ∧ ∀ (j : ι), ∃ y, (∀ (i : ι), x i ≤ y i ∧ y i ≤ x i + 1) ∧ f j y ≠ f j x
+SteinerScalar.cube_zero.{u_1} {ι : Type u_1} [Fintype ι] {h : ℝ} {g : (ι → ℝ) → ι → ℝ} (hh : 0 < h)
+  (hg : SteinerScalar.BoundarySigns h g) (hc : ContinuousOn g (SteinerScalar.cube ι h)) :
+  ∃ z ∈ SteinerScalar.cube ι h, g z = 0
+SteinerScalar.cube_fixed.{u_1} {ι : Type u_1} [Fintype ι] {h : ℝ} {g : (ι → ℝ) → ι → ℝ} (hh : 0 < h)
+  (hc : ContinuousOn g (SteinerScalar.cube ι h)) (hs : Set.MapsTo g (SteinerScalar.cube ι h) (SteinerScalar.cube ι h)) :
+  ∃ z ∈ SteinerScalar.cube ι h, g z = z
+SteinerScalar.supports_lipschitz.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b d e : ι → ℝ}
+  (h : Candidate n b (slack (Fintype.card ι))) (hd : d ∈ SteinerScalar.band ι) (he : e ∈ SteinerScalar.band ι) :
+  dist (supports n d) (supports n e) ≤ 513 / 311 * dist d e
+SteinerScalar.radius_continuous.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ}
+  (h : Candidate n b (slack (Fintype.card ι))) (i : ι) :
+  ContinuousOn (fun d => modelRadius n b d i) (SteinerScalar.band ι)
+SteinerScalar.simultaneous.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ}
+  (h : Candidate n b (slack (Fintype.card ι))) :
+  ∃ d ∈ SteinerScalar.band ι,
+    ∀ (i : ι), d i = 1 - 14 / 5 * (area n b i - 1 / 20) - SteinerScalar.discount (modelRadius n b d i)
+SteinerScalar.valid_sound {x : ℝ} {l r d u v e : ℤ} {y : ℝ} {P : List (List ℤ)}
+  (hc : SteinerScalar.valid l r d u v e P = true) (hd : 0 < d) (he : 0 < e) (hx : ↑l ≤ ↑d * x) (hx' : ↑d * x < ↑r)
+  (hy : ↑u ≤ ↑e * y) (hy' : ↑e * y < ↑v) : 0 < SteinerScalar.atBox P x y
+SteinerScalar.disk_strict {x b : ℝ} (hx : 0 ≤ x) (hu : x < 5 / 3) (hb : 0 ≤ b) : SteinerScalar.diskScore x b < 3 / 100
+SteinerScalar.triangle_outside {x b : ℝ} (hx : 0 ≤ x) (hu : x < 5 / 3) (hb : 0 ≤ b) (hw : ¬SteinerScalar.Window x b) :
+  SteinerScalar.triScore x b < 0
+SteinerScalar.in_window {x u : ℝ} (h : SteinerScalar.Window x u) :
+  SteinerScalar.discount u = 0 ∧
+    0 < u ∧
+      SteinerScalar.ratio * u < Y Steiner.R (SteinerScalar.distFor x 0) ∧
+        1 / 4 ≤ u / SteinerScalar.distFor x 0 ∧ u / SteinerScalar.distFor x 0 ≤ 17 / 25
+SteinerScalar.triangle_major {t b : ℝ} (ht : 0 < t) (hR : t < Steiner.R) (hb : 0 ≤ b) (hY : b ≤ Y Steiner.R t) :
+  triangleG Steiner.R t b ≤ SteinerScalar.major t (Y Steiner.R t) b
+SteinerScalar.regular_arctan : Real.arctan (√3 / Steiner.R) = 3 * Real.pi / 10
+SteinerScalar.regular_angle : SteinerScalar.angleTerm 1 Steiner.r = Steiner.ball / 20
+SteinerScalar.angle_verified : SteinerScalar.angleGrid 8 { lo := 250000000, hi := 680000000 } = true
+SteinerScalar.region_verified :
+  SteinerScalar.gridCheck 12 { lo := 800000000, hi := 1340000000 } { lo := 270000000, hi := 600000000 } = true
+SteinerScalar.slope_factor (w : ℝ) :
+  (SteinerScalar.slope w * ((1 + w ^ 2) * SteinerScalar.rad 1 w)) ^ 2 - (2 * √3 * Steiner.R ^ 3 * 1 * w) ^ 2 =
+    (w - Steiner.r) * SteinerScalar.testSlope w
+SteinerScalar.angular_upper {w : ℝ} (hl : 1 / 4 ≤ w) (hu : w ≤ 17 / 25) :
+  SteinerScalar.angleTerm 1 w ≤ SteinerScalar.cubic w
+SteinerScalar.controlled_window {x b : ℝ} (hw : SteinerScalar.Window x b) :
+  have t := SteinerScalar.distFor x 0;
+  have l := SteinerScalar.linX x;
+  SteinerScalar.controlled x b t l (SteinerScalar.bend x b t l) (SteinerScalar.adjust t b)
+SteinerScalar.base_cancel (x b t l : ℝ) (ht : 0 < t) (he : t = 1 + l * (x - 1)) :
+  SteinerScalar.basePart x b t =
+    ((2 * Steiner.r + 2 * Steiner.r ^ 2) * Steiner.r * l ^ 2 * t⁻¹ - 2 * Steiner.r ^ 3 * l +
+              (3 * Steiner.r ^ 2 + 4 * Steiner.r ^ 3) * (x + 1) * l +
+            Steiner.r ^ 3) *
+          (x - 1) ^ 2 +
+        (-(2 * Steiner.r + 2 * Steiner.r ^ 2) * l * t⁻¹ - 2 * Steiner.r * l - 2 * Steiner.r ^ 2 * (1 + l * x)) *
+            (x - 1) *
+          (b - Steiner.r) -
+      t * (b - Steiner.r) ^ 2
+SteinerScalar.envelope_identity (x b t l : ℝ) (ht : 0 < t) (hR : t < Steiner.R) (he : t = 1 + l * (x - 1)) :
+  SteinerScalar.envelopeScore x b t =
+    √3 * SteinerScalar.formValue x b t l (SteinerScalar.bend x b t l) (SteinerScalar.adjust t b)
+SteinerScalar.central_proved : SteinerScalar.Central
+SteinerScalar.scalar_inequality {x b : ℝ} (hx : 0 ≤ x) (hu : x < 5 / 3) (hb : 0 ≤ b) :
+  SteinerScalar.diskScore x b < 3 / 100 ∧
+    SteinerScalar.triScore x b ≤ 0 ∧ (SteinerScalar.triScore x b = 0 → x = 1 ∧ b = Steiner.r)
+SteinerScalar.scalar_input : SteinerCount.ScalarInput
+SteinerScalar.sharp_inequality {X : Finset E} {m : ℕ} {S : ℝ} (hx : X.card ≤ 12)
+  (hi : (interior (SteinerCount.hull X)).Nonempty) (hs : Steiner.HasSurface (SteinerCount.hull X) m S) :
+  Steiner.c * MeasureTheory.volume.real (SteinerCount.hull X) ^ 2 ≤ S ^ 3 ∧
+    (S ^ 3 = Steiner.c * MeasureTheory.volume.real (SteinerCount.hull X) ^ 2 →
+        m = 20 ∧ X.card = 12 ∧ SteinerCount.EquilateralFaces (SteinerCount.hull X) S) ∧
+      (Steiner.Regular (SteinerCount.hull X) →
+          S ^ 3 = Steiner.c * MeasureTheory.volume.real (SteinerCount.hull X) ^ 2) ∧
+        (m < 20 → Steiner.c * (1 + slack m) * MeasureTheory.volume.real (SteinerCount.hull X) ^ 2 < S ^ 3)
+SteinerScalar.eleven_strict {X : Finset E} {m : ℕ} {S : ℝ} (hx : X.card ≤ 11)
+  (hi : (interior (SteinerCount.hull X)).Nonempty) (hs : Steiner.HasSurface (SteinerCount.hull X) m S) :
+  m ≤ 18 ∧ Steiner.c * (1 + 3 / 400) * MeasureTheory.volume.real (SteinerCount.hull X) ^ 2 < S ^ 3
+SteinerScalar.twelve_vertices (X : Finset Steiner.Space) (hx : X.card ≤ 12) :
+  have P := (convexHull ℝ) ↑X;
+  (interior P).Nonempty →
+    (∃ n S, Steiner.HasSurface P n S) ∧
+      ∀ (n : ℕ) (S : ℝ),
+        Steiner.HasSurface P n S →
+          have V := MeasureTheory.volume.real P;
+          0 < V ∧
+            0 < S ∧
+              n ≤ 20 ∧
+                Steiner.c * V ^ 2 ≤ S ^ 3 ∧
+                  (S ^ 3 = Steiner.c * V ^ 2 →
+                      n = 20 ∧
+                        X.card = 12 ∧
+                          (∀ x ∈ X, x ∉ SteinerCount.hull (X.erase x)) ∧ SteinerCount.EquilateralFaces P S) ∧
+                    (Steiner.Regular P → S ^ 3 = Steiner.c * V ^ 2) ∧
+                      (n < 20 → Steiner.c * (1 + 3 / 800 * ↑(min (20 - n) 2)) * V ^ 2 < S ^ 3)
+SteinerScalar.target_of_classification (hg : SteinerCount.Classification) : Steiner.Target
+def SteinerRigid.CornerInfo : F → Prop :=
+fun x =>
+  x ∈ triangle Steiner.r ∧ ‖x‖ ^ 2 = 4 * Steiner.r ^ 2 ∧ ∀ z ∈ triangle Steiner.r, -2 * Steiner.r ^ 2 ≤ inner ℝ x z
+def SteinerRigid.panel.{u_1} : {ι : Type u_1} → (ι → E) → (ι → ℝ) → ι → Set E :=
+fun {ι} n b i => {u | u ∈ body n b ∧ inner ℝ (n i) u = b i}
+def SteinerRigid.shell.{u_1} : {ι : Type u_1} → (ι → E) → ι → E → Prop :=
+fun {ι} n i x => x ∈ SteinerRigid.panel n 1 i ∧ ‖x‖ ^ 2 = Steiner.R ^ 2
+def SteinerRigid.Triple.{u_1} : {ι : Type u_1} → (ι → E) → ι → E → E → E → Prop :=
+fun {ι} n i x y z =>
+  SteinerRigid.shell n i x ∧
+    SteinerRigid.shell n i y ∧ SteinerRigid.shell n i z ∧ x ≠ y ∧ y ≠ z ∧ z ≠ x ∧ x + y + z = 3 • n i
+structure SteinerRigid.FrameData.{u_1} {ι : Type u_1} (n : ι → E) (b : ι → ℝ) (k : ℝ) : Prop
+number of parameters: 4
+fields:
+  SteinerRigid.FrameData.orig : Original n b
+  SteinerRigid.FrameData.scale : 0 < k
+  SteinerRigid.FrameData.ball : body n 1 ⊆ Metric.closedBall 0 Steiner.R
+  SteinerRigid.FrameData.bound : ∀ (i : ι), face n 1 i = envelope n b 1 i
+  SteinerRigid.FrameData.shape : ∀ (i : ι), SteinerTriangle.Centered (face n 1 i) Steiner.r
+  SteinerRigid.FrameData.copies : ∀ (i : ι), ∃ p, face n 1 i = homothet p k (face n b i)
+constructor:
+  SteinerRigid.FrameData.mk.{u_1} {ι : Type u_1} {n : ι → E} {b : ι → ℝ} {k : ℝ} (orig : Original n b) (scale : 0 < k)
+    (ball : body n 1 ⊆ Metric.closedBall 0 Steiner.R) (bound : ∀ (i : ι), face n 1 i = envelope n b 1 i)
+    (shape : ∀ (i : ι), SteinerTriangle.Centered (face n 1 i) Steiner.r)
+    (copies : ∀ (i : ι), ∃ p, face n 1 i = homothet p k (face n b i)) : SteinerRigid.FrameData n b k
+def SteinerRigid.flip : E → E → E → E :=
+fun x y z => (1 - Steiner.r) • (x + y) - z
+def SteinerRigid.aligns.{u_1} : {ι : Type u_1} → (ι → E) → (ι → ℝ) → ℝ → ι → E → Prop :=
+fun {ι} n b k i v => (fun p => v + k • p) '' SteinerRigid.panel n b i = SteinerRigid.panel n 1 i
+def SteinerRigid.Step.{u_1} : {ι : Type u_1} → (ι → E) → (ι → ℝ) → ℝ → E → E → E → E → Prop :=
+fun {ι} n b k u x y z => ∃ i, SteinerRigid.aligns n b k i u ∧ SteinerRigid.Triple n i x y z
+def SteinerRigid.size : ℝ :=
+√3 * Steiner.r
+def SteinerRigid.modelMap : (E ≃ₗᵢ[ℝ] E) → E → E :=
+fun U p => U (SteinerRigid.size • p)
+def SteinerRigid.Listed.{u_1} : {ι : Type u_1} → (ι → E) → (ι → ℝ) → ℝ → E → (E ≃ₗᵢ[ℝ] E) → E → E → E → Prop :=
+fun {ι} n b k u U p q w =>
+  SteinerRigid.Step n b k u (SteinerRigid.modelMap U p) (SteinerRigid.modelMap U q) (SteinerRigid.modelMap U w)
+def SteinerRigid.scaled : ℝ → Finset E :=
+fun s => Finset.image (fun p => s • p) SteinerCount.icoSet
+SteinerRigid.complete_pair.{u_1} {ι : Type u_1} {n : ι → E} {i : ι} {x y : E} (hn : ‖n i‖ = 1)
+  (hc : SteinerTriangle.Centered (face n 1 i) Steiner.r) (hx : SteinerRigid.shell n i x) (hy : SteinerRigid.shell n i y)
+  (hne : x ≠ y) :
+  SteinerRigid.Triple n i x y (3 • n i - (x + y)) ∧
+    ‖x + y‖ ^ 2 = 4 * (1 + Steiner.r ^ 2) ∧
+      ∀ u ∈ face n 1 i, inner ℝ (tangent (n i) x + tangent (n i) y) u ≤ 2 * Steiner.r ^ 2
+SteinerRigid.neighbor.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ} {i : ι} {x y : E} {k : ℝ}
+  (h : SteinerRigid.FrameData n b k) (hx : SteinerRigid.shell n i x) (hy : SteinerRigid.shell n i y) (hne : x ≠ y) :
+  ∃ j, SteinerRigid.shell n (↑↑j) x ∧ SteinerRigid.shell n (↑↑j) y
+SteinerRigid.normal_sum.{u_1} {ι : Type u_1} {n : ι → E} {b : ι → ℝ} {i : ι} {x y : E} {k : ℝ}
+  (h : SteinerRigid.FrameData n b k) (j : Cuts n i) (hx : SteinerRigid.shell n i x) (hy : SteinerRigid.shell n i y)
+  (hx' : SteinerRigid.shell n (↑j) x) (hy' : SteinerRigid.shell n (↑j) y) (hne : x ≠ y) :
+  (1 + Steiner.r ^ 2) • (n i + n ↑j) = x + y
+SteinerRigid.flip_triple.{u_1} {ι : Type u_1} {n : ι → E} {b : ι → ℝ} {i : ι} {x y z : E} {k : ℝ}
+  (h : SteinerRigid.FrameData n b k) (j : Cuts n i) (ht : SteinerRigid.Triple n i x y z)
+  (hx : SteinerRigid.shell n (↑j) x) (hy : SteinerRigid.shell n (↑j) y) :
+  SteinerRigid.Triple n (↑j) x y (SteinerRigid.flip x y z)
+SteinerRigid.matching.{u_1} {ι : Type u_1} {n : ι → E} {b : ι → ℝ} {k : ℝ} (h : SteinerRigid.FrameData n b k) (i : ι) :
+  ∃ v, SteinerRigid.aligns n b k i v
+SteinerRigid.same_shift.{u_1} {ι : Type u_1} {n : ι → E} {b : ι → ℝ} {i j : ι} {x u v : E} {k : ℝ}
+  (h : SteinerRigid.FrameData n b k) (hi : SteinerRigid.aligns n b k i u) (hj : SteinerRigid.aligns n b k j v)
+  (he : (commonFace n b i j).Nonempty) (hx : SteinerRigid.shell n i x) (hy : SteinerRigid.shell n j x) : u = v
+SteinerRigid.shell_generator.{u_1} {ι : Type u_1} {n : ι → E} {b : ι → ℝ} {i : ι} {x u : E} {k : ℝ} {X : Finset E}
+  (h : SteinerRigid.FrameData n b k) (hX : body n b = SteinerCount.hull X) (hu : SteinerRigid.aligns n b k i u)
+  (hx : SteinerRigid.shell n i x) : ∃ p ∈ X, u + k • p = x
+SteinerRigid.Step.next.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ} {x y z u : E} {k : ℝ}
+  (hs : SteinerRigid.Step n b k u x y z) (h : SteinerRigid.FrameData n b k) :
+  SteinerRigid.Step n b k u x y (SteinerRigid.flip x y z)
+SteinerRigid.gram_match {x y z a c d : E} (h1 : ‖a‖ = ‖x‖) (h2 : ‖c‖ = ‖y‖) (h3 : ‖d‖ = ‖z‖)
+  (h21 : inner ℝ c a = inner ℝ y x) (h31 : inner ℝ d a = inner ℝ z x) (h32 : inner ℝ d c = inner ℝ z y) :
+  ∃ U, U a = x ∧ U c = y ∧ U d = z
+SteinerRigid.face_fit.{u_1} {ι : Type u_1} {n : ι → E} {b : ι → ℝ} {k : ℝ} (h : SteinerRigid.FrameData n b k) (i : ι) :
+  ∃ u U,
+    SteinerRigid.Step n b k u (SteinerRigid.modelMap U SteinerRigid.pA) (SteinerRigid.modelMap U SteinerRigid.pB)
+      (SteinerRigid.modelMap U SteinerRigid.pC)
+SteinerRigid.Listed.across.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ} {u : E} {k : ℝ} {U : E ≃ₗᵢ[ℝ] E}
+  {p q w a : E} (hs : SteinerRigid.Listed n b k u U p q w) (h : SteinerRigid.FrameData n b k)
+  (he : SteinerRigid.flip p q w = a) : SteinerRigid.Listed n b k u U p q a
+SteinerRigid.count_model : 12 ≤ SteinerCount.icoSet.card
+SteinerRigid.all_vertices.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ} {k : ℝ} {X : Finset E}
+  (h : SteinerRigid.FrameData n b k) (i : ι) (hX : body n b = SteinerCount.hull X) :
+  ∃ u U, ∀ a ∈ Steiner.icoVertices, ∃ x ∈ X, u + k • x = SteinerRigid.modelMap U a
+SteinerRigid.fit_regular {k : ℝ} {X : Finset E} (hx : X.card ≤ 12) (hk : 0 < k) (u : E) (U : E ≃ₗᵢ[ℝ] E)
+  (ha : ∀ a ∈ Steiner.icoVertices, ∃ x ∈ X, u + k • x = SteinerRigid.modelMap U a) :
+  Steiner.Regular (SteinerCount.hull X)
+SteinerRigid.regular_from_frame.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ} {k q : ℝ} {o : E}
+  {X : Finset E} (h : SteinerRigid.FrameData n b k) (i : ι)
+  (hY : body n b = SteinerCount.hull (SteinerCount.moved X o q)) (hq : 0 < q) (hx : X.card ≤ 12) :
+  Steiner.Regular (SteinerCount.hull X)
+SteinerRigid.frame_of_candidate.{u_1} {ι : Type u_1} [Fintype ι] {n : ι → E} {b : ι → ℝ}
+  (h : Candidate n b (slack (Fintype.card ι))) (hk : diskCount n b ≤ 20 - Fintype.card ι) :
+  SteinerRigid.FrameData n b √(3 * Steiner.V₀)
+SteinerRigid.equality_regular {X : Finset E} {m : ℕ} {S : ℝ} (hx : X.card ≤ 12)
+  (hi : (interior (SteinerCount.hull X)).Nonempty) (hs : Steiner.HasSurface (SteinerCount.hull X) m S)
+  (heq : S ^ 3 = Steiner.c * MeasureTheory.volume.real (SteinerCount.hull X) ^ 2) :
+  Steiner.Regular (SteinerCount.hull X)
+SteinerRigid.steiner : Steiner.Target
+SteinerRigid.model_count : SteinerCount.icoSet.card = 12
+SteinerRigid.model_interior {X : Finset E} {o : E} {s : ℝ} (h : SteinerCount.ModelPoints X o s) :
+  o ∈ interior (SteinerCount.hull X)
+SteinerRigid.scaled_count (s : ℝ) : (SteinerRigid.scaled s).card ≤ 12
+SteinerRigid.scaled_interior {s : ℝ} (hs : 0 < s) : (interior (SteinerCount.hull (SteinerRigid.scaled s))).Nonempty
+SteinerRigid.scaled_eq (s : ℝ) : SteinerCount.hull (SteinerRigid.scaled s) = s • (convexHull ℝ) Steiner.icoVertices
+SteinerRigid.scaled_regular {s : ℝ} (hs : 0 < s) : Steiner.Regular (SteinerCount.hull (SteinerRigid.scaled s))
+SteinerRigid.model_volume_pos : 0 < MeasureTheory.volume.real ((convexHull ℝ) Steiner.icoVertices)
+SteinerRigid.attain {V : ℝ} (hV : 0 < V) :
+  ∃ s, 0 < s ∧ MeasureTheory.volume.real (SteinerCount.hull (SteinerRigid.scaled s)) = V
+SteinerRigid.isometric_volume (e : E ≃ᵢ E) {P : Set E} (hp : IsClosed P) :
+  MeasureTheory.volume.real (⇑e '' P) = MeasureTheory.volume.real P
+SteinerRigid.regular_scale {P : Set E} {s : ℝ} (hs : 0 < s)
+  (hV : MeasureTheory.volume.real P = MeasureTheory.volume.real (SteinerCount.hull (SteinerRigid.scaled s))) :
+  Steiner.Regular P ↔ ∃ e, P = ⇑e '' SteinerCount.hull (SteinerRigid.scaled s)
+SteinerRigid.fixed_volume {V : ℝ} (hV : 0 < V) :
+  ∃ X S,
+    X.card = 12 ∧
+      (interior (SteinerCount.hull X)).Nonempty ∧
+        Steiner.Regular (SteinerCount.hull X) ∧
+          MeasureTheory.volume.real (SteinerCount.hull X) = V ∧
+            Steiner.HasSurface (SteinerCount.hull X) 20 S ∧
+              0 < S ∧
+                S ^ 3 = Steiner.c * V ^ 2 ∧
+                  ∀ (Y : Finset E),
+                    Y.card ≤ 12 →
+                      (interior (SteinerCount.hull Y)).Nonempty →
+                        MeasureTheory.volume.real (SteinerCount.hull Y) = V →
+                          ∀ (m : ℕ) (T : ℝ),
+                            Steiner.HasSurface (SteinerCount.hull Y) m T →
+                              S ≤ T ∧ (T = S ↔ ∃ e, SteinerCount.hull Y = ⇑e '' SteinerCount.hull X)

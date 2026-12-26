@@ -1,0 +1,247 @@
+The first seven batches are the checks from the earlier project.
+All 193 corresponding Lean sources match the scalar archive byte for byte.
+The final 15 modules were replayed on this build with LEAN_NUM_THREADS=1.
+The first six batches are the checks from the previous project.
+The 148 corresponding Lean source files are unchanged, verified against the prior archive.
+The 45 new modules were replayed on this build.
+Lean 4.35.0 kernel replay of all 148 project modules in six batches.
+LEAN_NUM_THREADS=2. A local Lake override supplied cached packages.
+
+lake env leanchecker --verbose SteinerPilot Isoperimetric SteinerVolume
+replaying SteinerVolume
+replaying SteinerVolume.First
+replaying SteinerVolume.Frame
+replaying SteinerVolume.PyramidTest
+replaying SteinerVolume.Comparison
+replaying SteinerVolume.Facets
+replaying SteinerVolume.Slab
+replaying SteinerVolume.Body
+replaying SteinerVolume.Sections
+replaying SteinerVolume.Curvature
+replaying SteinerVolume.Regression
+replaying SteinerVolume.Second
+replaying SteinerVolume.Minkowski
+replaying SteinerVolume.Homothety
+replaying SteinerVolume.Separation
+replaying SteinerVolume.Edges
+replaying Isoperimetric.PrekopaLeindler
+replaying Isoperimetric.BrunnMinkowski
+replaying Isoperimetric.Basic
+replaying SteinerPilot
+replaying SteinerPilot.Plane
+replaying SteinerPilot.CornerTest
+replaying SteinerPilot.Continuity
+replaying SteinerPilot.Slice
+replaying SteinerPilot.Bounds
+replaying SteinerPilot.Variation
+replaying SteinerPilot.Chart
+replaying SteinerPilot.Derivative
+replaying SteinerPilot.Base
+exit 0
+
+lake env leanchecker --verbose SteinerSection Steiner
+replaying Steiner.Reduction
+replaying Steiner.Constants
+replaying Steiner.Close
+replaying Steiner.Target
+replaying SteinerSection
+replaying SteinerSection.Identities
+replaying SteinerSection.Planar
+replaying SteinerSection.Collapse
+replaying SteinerSection.Comparison
+replaying SteinerSection.Envelope
+replaying SteinerSection.Strict
+replaying SteinerSection.ThreeSides
+replaying SteinerSection.Sharp
+replaying SteinerSection.SideCount
+replaying SteinerSection.Recovery
+replaying SteinerSection.Triangle
+replaying SteinerSection.Base
+replaying SteinerSection.PyramidSides
+exit 0
+
+lake env leanchecker --verbose SteinerSpread
+replaying SteinerSpread.Loss
+replaying SteinerSpread.Cauchy
+replaying SteinerSpread.Charges
+replaying SteinerSpread.Cap
+replaying SteinerSpread.Upper
+replaying SteinerSpread.Faces
+replaying SteinerSpread.Bridge
+replaying SteinerSpread.Union
+replaying SteinerSpread.Margins
+replaying SteinerSpread.Spread
+replaying SteinerSpread.Padding
+replaying SteinerSpread.Moments
+replaying SteinerSpread
+exit 0
+
+lake env leanchecker --verbose SteinerRadial
+replaying SteinerRadial.Formula
+replaying SteinerRadial.Reduction
+replaying SteinerRadial.Tight
+replaying SteinerRadial.FullCap
+replaying SteinerRadial.Compare
+replaying SteinerRadial.Continuity
+replaying SteinerRadial.RaySet
+replaying SteinerRadial.Cover
+replaying SteinerRadial.ModelArea
+replaying SteinerRadial.Geometry
+replaying SteinerRadial.Models
+replaying SteinerRadial.Layers
+replaying SteinerRadial.Rearrangement
+replaying SteinerRadial.Disk
+replaying SteinerRadial.Equality
+replaying SteinerRadial.Rigidity
+replaying SteinerRadial.Slices
+replaying SteinerRadial.Deficit
+replaying SteinerRadial.Weight
+replaying SteinerRadial.Vertical
+replaying SteinerRadial.AtEquality
+replaying SteinerRadial.Exact
+replaying SteinerRadial.Fubini
+replaying SteinerRadial.Model
+replaying SteinerRadial.Actual
+replaying SteinerRadial.Null
+replaying SteinerRadial.Rescale
+replaying SteinerRadial.Threshold
+replaying SteinerRadial
+exit 0
+
+lake env leanchecker --verbose SteinerTriangle
+replaying SteinerTriangle.Reduction
+replaying SteinerTriangle.Frame
+replaying SteinerTriangle.Plane
+replaying SteinerTriangle.Comparison
+replaying SteinerTriangle.Rows
+replaying SteinerTriangle.Facet
+replaying SteinerTriangle.Minimum
+replaying SteinerTriangle.Sharp
+replaying SteinerTriangle.Chord
+replaying SteinerTriangle.Scale
+replaying SteinerTriangle.Centered
+replaying SteinerTriangle.Flat
+replaying SteinerTriangle.Sym
+replaying SteinerTriangle.Vertices
+replaying SteinerTriangle.TightSection
+replaying SteinerTriangle.Normalized
+replaying SteinerTriangle.Tangent
+replaying SteinerTriangle.Conclusion
+replaying SteinerTriangle.Shape
+replaying SteinerTriangle.Area
+replaying SteinerTriangle.Align
+replaying SteinerTriangle.Leg
+replaying SteinerTriangle.Ratio
+replaying SteinerTriangle.Identify
+replaying SteinerTriangle.Compact
+replaying SteinerTriangle.NoLoss
+replaying SteinerTriangle
+exit 0
+
+lake env leanchecker --verbose SteinerCount
+replaying SteinerCount.ChartArea
+replaying SteinerCount.FaceScale
+replaying SteinerCount.Return
+replaying SteinerCount.ModelSlice
+replaying SteinerCount.ModelArea
+replaying SteinerCount.Sharp
+replaying SteinerCount.Count
+replaying SteinerCount.Circle
+replaying SteinerCount.Slice
+replaying SteinerCount.Spectrum
+replaying SteinerCount.Gold
+replaying SteinerCount.HullBound
+replaying SteinerCount.Active
+replaying SteinerCount.Twenty
+replaying SteinerCount.Target
+replaying SteinerCount.Incidence
+replaying SteinerCount.Surface
+replaying SteinerCount.Representation
+replaying SteinerCount.Regular
+replaying SteinerCount.Rebase
+replaying SteinerCount.CircleModel
+replaying SteinerCount.Contact
+replaying SteinerCount.ChartPlane
+replaying SteinerCount.Support
+replaying SteinerCount.AllFacets
+replaying SteinerCount.PlaneLimit
+replaying SteinerCount.Certificate
+replaying SteinerCount.ModelPoints
+replaying SteinerCount.Sides
+replaying SteinerCount.Height
+replaying SteinerCount.Polar
+replaying SteinerCount
+exit 0
+
+
+lake env leanchecker --verbose SteinerScalar
+replaying SteinerScalar.Reduction
+replaying SteinerScalar.Warp
+replaying SteinerScalar.Slope
+replaying SteinerScalar.FixedPoint
+replaying SteinerScalar.Cell
+replaying SteinerScalar.Degree
+replaying SteinerScalar.Clip
+replaying SteinerScalar.Comparison
+replaying SteinerScalar.Checks
+replaying SteinerScalar.DiskMid
+replaying SteinerScalar.Matrix
+replaying SteinerScalar.Check
+replaying SteinerScalar.Telescope
+replaying SteinerScalar.Sharp
+replaying SteinerScalar.Literals
+replaying SteinerScalar.Polynomial
+replaying SteinerScalar.TriMid
+replaying SteinerScalar.Certified
+replaying SteinerScalar.Choice
+replaying SteinerScalar.Disk
+replaying SteinerScalar.Angular
+replaying SteinerScalar.Anchor
+replaying SteinerScalar.WedgeSlice
+replaying SteinerScalar.Central
+replaying SteinerScalar.Bounds
+replaying SteinerScalar.Boundary
+replaying SteinerScalar.Rounded
+replaying SteinerScalar.Wedge
+replaying SteinerScalar.Cancel
+replaying SteinerScalar.TriHigh
+replaying SteinerScalar.Enclosure
+replaying SteinerScalar.Mesh
+replaying SteinerScalar.Cut
+replaying SteinerScalar.DiskHigh
+replaying SteinerScalar.Support
+replaying SteinerScalar.Window
+replaying SteinerScalar.DiskLow
+replaying SteinerScalar.Algebra
+replaying SteinerScalar.Excess
+replaying SteinerScalar.Cubic
+replaying SteinerScalar.Line
+replaying SteinerScalar.Row
+replaying SteinerScalar.Verify
+replaying SteinerScalar.TriLow
+replaying SteinerScalar
+exit 0
+
+
+lake env leanchecker --verbose SteinerRigid
+replaying SteinerRigid
+replaying SteinerRigid.Flip
+replaying SteinerRigid.Congruent
+replaying SteinerRigid.Minimum
+replaying SteinerRigid.Twelve
+replaying SteinerRigid.Moves
+replaying SteinerRigid.Shell
+replaying SteinerRigid.Tips
+replaying SteinerRigid.Target
+replaying SteinerRigid.Attain
+replaying SteinerRigid.Translate
+replaying SteinerRigid.Align
+replaying SteinerRigid.Neighbor
+replaying SteinerRigid.Walk
+replaying SteinerRigid.Place
+exit 0
+
+Complete import in an empty kernel environment
+LEAN_NUM_THREADS=1 lake env leanchecker --fresh --verbose SteinerRigid
+replaying SteinerRigid with --fresh
+exit 0

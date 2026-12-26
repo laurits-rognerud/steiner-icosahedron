@@ -1,0 +1,61 @@
+'SteinerRigid.steiner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SteinerRigid.fixed_volume' depends on axioms: [propext, Classical.choice, Quot.sound]
+SteinerRigid.fixed_volume {V : ℝ} (hV : 0 < V) :
+  ∃ X S,
+    X.card = 12 ∧
+      (interior (SteinerCount.hull X)).Nonempty ∧
+        Steiner.Regular (SteinerCount.hull X) ∧
+          MeasureTheory.volume.real (SteinerCount.hull X) = V ∧
+            Steiner.HasSurface (SteinerCount.hull X) 20 S ∧
+              0 < S ∧
+                S ^ 3 = Steiner.c * V ^ 2 ∧
+                  ∀ (Y : Finset SteinerVolume.E),
+                    Y.card ≤ 12 →
+                      (interior (SteinerCount.hull Y)).Nonempty →
+                        MeasureTheory.volume.real (SteinerCount.hull Y) = V →
+                          ∀ (m : ℕ) (T : ℝ),
+                            Steiner.HasSurface (SteinerCount.hull Y) m T →
+                              S ≤ T ∧ (T = S ↔ ∃ e, SteinerCount.hull Y = ⇑e '' SteinerCount.hull X)
+def Steiner.Target : Prop :=
+∀ (X : Finset Steiner.Space),
+  X.card ≤ 12 →
+    have P := (convexHull ℝ) ↑X;
+    (interior P).Nonempty →
+      (∃ n S, Steiner.HasSurface P n S) ∧
+        ∀ (n : ℕ) (S : ℝ),
+          Steiner.HasSurface P n S →
+            have V := MeasureTheory.volume.real P;
+            0 < V ∧
+              0 < S ∧
+                n ≤ 20 ∧
+                  Steiner.c * V ^ 2 ≤ S ^ 3 ∧
+                    (S ^ 3 = Steiner.c * V ^ 2 ↔ Steiner.Regular P) ∧
+                      (n < 20 → Steiner.c * (1 + 3 / 800 * ↑(min (20 - n) 2)) * V ^ 2 < S ^ 3)
+def Steiner.Regular : Set Steiner.Space → Prop :=
+fun P => ∃ s e, 0 < s ∧ P = (fun x => e (s • x)) '' (convexHull ℝ) Steiner.icoVertices
+def Steiner.icoVertices : Set Steiner.Space :=
+{x |
+  ∃ u v,
+    (u = 1 ∨ u = -1) ∧
+      (v = 1 ∨ v = -1) ∧
+        have w := v * ((1 + √5) / 2);
+        x = Steiner.xyz 0 u w ∨ x = Steiner.xyz u w 0 ∨ x = Steiner.xyz w 0 u}
+def Steiner.HasSurface : Set Steiner.Space → ℕ → ℝ → Prop :=
+fun P n S =>
+  ∃ f,
+    (∀ (i : Fin n), Steiner.FacetChart P (f i)) ∧
+      (Function.Injective fun i => P ∩ Set.range (f i)) ∧
+        (∀ (g : Steiner.Plane → Steiner.Space), Steiner.FacetChart P g → ∃ i, P ∩ Set.range g = P ∩ Set.range (f i)) ∧
+          S = ∑ i, MeasureTheory.volume.real (f i ⁻¹' P)
+def Steiner.FacetChart : Set Steiner.Space → (Steiner.Plane → Steiner.Space) → Prop :=
+fun P f =>
+  Isometry f ∧
+    (interior (f ⁻¹' P)).Nonempty ∧ ∃ n h, ‖n‖ = 1 ∧ (∀ x ∈ P, inner ℝ n x ≤ h) ∧ Set.range f = {x | inner ℝ n x = h}
+def Steiner.c : ℝ :=
+1080 * √3 / (7 + 3 * √5)
+def SteinerCount.hull : Finset SteinerVolume.E → Set SteinerVolume.E :=
+fun X => (convexHull ℝ) ↑X
+@[reducible] def Steiner.Space : Type :=
+EuclideanSpace ℝ (Fin 3)
+@[reducible] def Steiner.Plane : Type :=
+EuclideanSpace ℝ (Fin 2)

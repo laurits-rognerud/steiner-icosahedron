@@ -1,0 +1,43 @@
+Lean 4.35.0 and Mathlib 4.35.0. See THIRD_PARTY.md for pins.
+Base project ZIP SHA-256
+31f71b0db3b87cc9f506ebaebab4b66c65b9cb8d9592a28f3c2bd4ae73d3614f  Steiner-Twelve-Lean.zip
+
+The checked module is SteinerScopeAudit.lean. Its import path used the previous
+clean build, cached dependencies and added Mathlib modules compiled from the
+pinned sources. All 8,624 Mathlib/*.lean source files in the local v4.35.0
+release tarball matched the unpacked files. This comparison is a consistency
+check and does not authenticate the upstream archive.
+175ab3ec2f1c1cf9a0379c1f60ad42369e18a6b93ef42f593177fdad6b043cd2  SteinerScopeAudit.lean
+4a9e62eb333a6a7fdb9129c0336b6d0cad9036271b11c3da43cf495da026ba49  HistoricQuestion.lean
+6640de36798142d12ed5825f14294aa2bac8d640923ffcf0b3914ed2938ac648  HistoricAnswer.lean
+
+The following commands use the configured Lean import path.
+lean -o SteinerScopeAudit.olean SteinerScopeAudit.lean
+exit 0. Statement.txt contains the type and axiom report.
+leanchecker --verbose SteinerScopeAudit
+exit 0. See kernel.txt.
+
+leanexport SteinerScopeAudit -- SteinerScope.original SteinerBoundary.sharp SteinerBoundary.minimum SteinerScope.well_defined > Scope.export
+exit 0. This exports four results and all their transitive dependencies.
+410707429 bytes. SHA-256
+6a4df5e8e8e4a1016a83006839a212c474ff9c7678f8b3ad1da5934342333e51  Scope.export
+
+ulimit -s 65536
+LEAN_NUM_THREADS=1 leanchecker --from-export Scope.export
+exit 0. Wall time 4m05s. See LeanExport.txt.
+nanoda_bin nanoda.json < Scope.export
+exit 0. Wall time 4m11s. See Nanoda.txt.
+55,087 declarations. The configuration rejects every axiom except
+propext, Classical.choice and Quot.sound. The export contains the proofs.
+The pretty printer hides them in the log.
+
+Separate Lean-only specification check, outside the four-root export
+lean -o HistoricQuestion.olean HistoricQuestion.lean
+lean -o HistoricAnswer.olean HistoricAnswer.lean
+leanchecker --verbose HistoricQuestion HistoricAnswer
+All exited 0. See Answer.txt, AnswerReplay.txt and isolated.txt.
+The isolated build had no project modules on the import path.
+
+The module checks and the two export runs were carried out locally with
+preinstalled tools. The included Lake shell script is a recipe for a new
+checkout. It was syntax checked, not run as a second clean network install.

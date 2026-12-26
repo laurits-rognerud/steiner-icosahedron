@@ -1,0 +1,64 @@
+Steiner’s icosahedron problem
+Source rebuild and proof export comparison
+26 December 2026
+
+The Google Cloud Build report records a successful clean build in 43 minutes
+30 seconds. The recorded run began at 02:10:35 UTC and finished at 02:54:05 UTC.
+It reports that Lean and Nanoda accepted both newly generated exports and
+that a fresh Lean kernel replay of SteinerRigid passed.
+
+What was checked against the original release
+
+The build ID agrees with the submission record. The copy of the launcher from
+Cloud Shell is identical to the archived launcher. Its embedded configuration
+has the digest recorded in the report. The source ZIP inside that job matches
+the archived reviewed source byte for byte. All 251 files listed in its
+manifest match their checksums. The source contains no compiled Lean modules.
+
+The SHA-256 values below were computed from the original, uncompressed export
+files. Both agree with the hashes of the fresh exports recorded in the report.
+The declaration counts were also reconstructed directly from the originals,
+counting each inductive type, constructor and recursor separately. Every named
+root occurs as a theorem. Both exports contain exactly three explicit axioms,
+Classical.choice, Quot.sound and propext. The two exports share definitions
+and the counts should not be added.
+
+Main inequality, equality and fixed-volume result
+Steiner.export   400,605,425 bytes   54,188 declarations
+SHA-256  b29dbf93680bfd903d5680c35aa5250deefd4322357033ff263185a61814f258
+    SteinerRigid.steiner
+    SteinerRigid.fixed_volume
+
+Original formulation and boundary results
+Scope.export   410,707,429 bytes   55,087 declarations
+SHA-256  6a4df5e8e8e4a1016a83006839a212c474ff9c7678f8b3ad1da5934342333e51
+    SteinerScope.original
+    SteinerBoundary.sharp
+    SteinerBoundary.minimum
+    SteinerScope.well_defined
+
+Version and file identifiers
+
+Lean 4.35.0 on x86_64 Linux
+Lean commit     eb6cafb7290e8bd5f2937522d8d804f58f02bafc
+Mathlib commit  56a005855ea17e0b0958f73ec801ae140b0a1679
+
+Reviewed source ZIP, SHA-256
+94767fd3bbe5353d92010e720d16e46c0a6976145eeeef779e64b46d3e7eead3
+
+Build configuration, SHA-256
+7fa570b9f3f27c69b2736f66be3339f406f93d3d9fe285b04baf24d7b3d2544b
+
+Original verified.json, SHA-256
+deb3e6aaca1c9f92682242f6721311a65d7c2272d903a06ec05baf668a6b2ef2
+
+Scope of this comparison
+
+The launcher uses a pinned Lean release and Mathlib’s dependency cache.
+It builds the project from source. The comparison used the saved report
+and the original artifacts. It did not rerun the proof checkers or directly
+query the live build. The newly generated export files were temporary.
+The JSON record is unsigned. Its consistency with the files supports
+reproducibility but does not independently authenticate the cloud execution.
+
+The project and build identifiers have been omitted from this summary.

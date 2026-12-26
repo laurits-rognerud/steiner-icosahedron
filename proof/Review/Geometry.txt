@@ -1,0 +1,9 @@
+PASS. All 220 triples checked. 12 vertices, 30 edges of length 2, 20 equilateral facets.
+PASS. All vertex links are pentagons. Every edge has two incident facets.
+PASS. S = 20 sqrt(3), 6V = 40(1+phi), S^3/V^2 = 1080 sqrt(3)/(7+3 sqrt(5)).
+PASS. For the unrestricted twenty-face example, V = 26 sqrt(3)/9.
+PASS. Its ratio 78 sqrt(3) is strictly smaller than the regular value.
+PASS. Exact Gram tests give symmetries sending one flag to all 120 flags.
+PASS. Enumerating 1,140 plane triples gives 30 vertices and 20 facets.
+Facet sizes: [(4, 6), (5, 12), (6, 2)] as (size, count).
+PASS. Determinant volume agrees with the slice integral.

@@ -1,0 +1,177 @@
+theorem SteinerScope.original (A : Real) (hA : LT.lt (OfNat.ofNat 0) A) :
+  let F : Type 0 := EuclideanSpace Real (Fin (OfNat.ofNat 3));
+  let I : Set (EuclideanSpace Real (Fin (OfNat.ofNat 3))) :=
+    Set.ofPred
+      (fun (p : EuclideanSpace Real (Fin (OfNat.ofNat 3))) =>
+      Exists
+        (fun (a : Real) =>
+        Exists
+          (fun (b : Real) =>
+          And (Or (Eq a (OfNat.ofNat 1)) (Eq a (Neg.neg (OfNat.ofNat 1))))
+            (And (Or (Eq b (OfNat.ofNat 1)) (Eq b (Neg.neg (OfNat.ofNat 1))))
+              (let w : Real :=
+                HMul.hMul b
+                  (HDiv.hDiv (HAdd.hAdd (OfNat.ofNat 1) (Real.sqrt (OfNat.ofNat 5))) (OfNat.ofNat 2));
+              Or
+                (Eq p
+                  (WithLp.toLp (OfNat.ofNat 2)
+                    (Matrix.vecCons (OfNat.ofNat 0) (Matrix.vecCons a (Matrix.vecCons w Matrix.vecEmpty)))))
+                (Or
+                  (Eq p
+                    (WithLp.toLp (OfNat.ofNat 2)
+                      (Matrix.vecCons a
+                        (Matrix.vecCons w (Matrix.vecCons (OfNat.ofNat 0) Matrix.vecEmpty)))))
+                  (Eq p
+                    (WithLp.toLp (OfNat.ofNat 2)
+                      (Matrix.vecCons w
+                        (Matrix.vecCons (OfNat.ofNat 0) (Matrix.vecCons a Matrix.vecEmpty)))))))))));
+  Exists
+    (fun (P : Set F) =>
+    And (IsCompact P)
+      (And (Convex Real P)
+        (And (Set.Nonempty (interior P))
+          (And (Eq (Set.encard (Set.extremePoints Real P)) (OfNat.ofNat 12))
+            (And
+              (Exists
+                (fun (s : Real) =>
+                Exists
+                  (fun (e : IsometryEquiv F F) =>
+                  And (LT.lt (OfNat.ofNat 0) s)
+                    (Eq P
+                      (Set.image (fun (x : F) => DFunLike.coe e (HSMul.hSMul s x))
+                        (DFunLike.coe (convexHull Real) I))))))
+              (And
+                (Eq
+                  (DFunLike.coe (MeasureTheory.Measure.euclideanHausdorffMeasure (OfNat.ofNat 2))
+                    (frontier P)) (ENNReal.ofReal A))
+                (And
+                  (Eq (DFunLike.coe MeasureTheory.MeasureSpace.volume P)
+                    (ENNReal.ofReal
+                      (Real.sqrt
+                        (HDiv.hDiv (HPow.hPow A (OfNat.ofNat 3))
+                          (HDiv.hDiv (HMul.hMul (OfNat.ofNat 1080) (Real.sqrt (OfNat.ofNat 3)))
+                            (HAdd.hAdd (OfNat.ofNat 7)
+                              (HMul.hMul (OfNat.ofNat 3) (Real.sqrt (OfNat.ofNat 5)))))))))
+                  (forall (Q : Set F),
+                  IsCompact Q → Convex Real Q → LE.le (Set.encard (Set.extremePoints Real Q))
+                      (OfNat.ofNat 12) →
+                  Eq
+                      (DFunLike.coe (MeasureTheory.Measure.euclideanHausdorffMeasure (OfNat.ofNat 2))
+                        (frontier Q)) (ENNReal.ofReal A) →
+                  And
+                    (LE.le (DFunLike.coe MeasureTheory.MeasureSpace.volume Q)
+                      (DFunLike.coe MeasureTheory.MeasureSpace.volume P))
+                    (Iff
+                      (Eq (DFunLike.coe MeasureTheory.MeasureSpace.volume Q)
+                        (DFunLike.coe MeasureTheory.MeasureSpace.volume P))
+                      (Exists
+                        (fun (e : IsometryEquiv F F) => Eq Q (Set.image (DFunLike.coe e) P)))))))))))) :=
+  _
+
+theorem SteinerBoundary.sharp (X : Finset (EuclideanSpace Real (Fin (OfNat.ofNat 3))))
+  (hx : LE.le (Finset.card X) (OfNat.ofNat 12))
+  (hv :
+    LT.lt (OfNat.ofNat 0)
+      (DFunLike.coe MeasureTheory.MeasureSpace.volume (DFunLike.coe (convexHull Real) (SetLike.coe X)))) :
+  let P : Set (EuclideanSpace Real (Fin (OfNat.ofNat 3))) := DFunLike.coe (convexHull Real) (SetLike.coe X);
+  let V : Real := MeasureTheory.Measure.real MeasureTheory.MeasureSpace.volume P;
+  let A : Real :=
+    MeasureTheory.Measure.real (MeasureTheory.Measure.euclideanHausdorffMeasure (OfNat.ofNat 2))
+      (frontier P);
+  let c : Real :=
+    HDiv.hDiv (HMul.hMul (OfNat.ofNat 1080) (Real.sqrt (OfNat.ofNat 3)))
+      (HAdd.hAdd (OfNat.ofNat 7) (HMul.hMul (OfNat.ofNat 3) (Real.sqrt (OfNat.ofNat 5))));
+  let I : Set (EuclideanSpace Real (Fin (OfNat.ofNat 3))) :=
+    Set.ofPred
+      (fun (p : EuclideanSpace Real (Fin (OfNat.ofNat 3))) =>
+      Exists
+        (fun (a : Real) =>
+        Exists
+          (fun (b : Real) =>
+          And (Or (Eq a (OfNat.ofNat 1)) (Eq a (Neg.neg (OfNat.ofNat 1))))
+            (And (Or (Eq b (OfNat.ofNat 1)) (Eq b (Neg.neg (OfNat.ofNat 1))))
+              (let w : Real :=
+                HMul.hMul b
+                  (HDiv.hDiv (HAdd.hAdd (OfNat.ofNat 1) (Real.sqrt (OfNat.ofNat 5))) (OfNat.ofNat 2));
+              Or
+                (Eq p
+                  (WithLp.toLp (OfNat.ofNat 2)
+                    (Matrix.vecCons (OfNat.ofNat 0) (Matrix.vecCons a (Matrix.vecCons w Matrix.vecEmpty)))))
+                (Or
+                  (Eq p
+                    (WithLp.toLp (OfNat.ofNat 2)
+                      (Matrix.vecCons a
+                        (Matrix.vecCons w (Matrix.vecCons (OfNat.ofNat 0) Matrix.vecEmpty)))))
+                  (Eq p
+                    (WithLp.toLp (OfNat.ofNat 2)
+                      (Matrix.vecCons w
+                        (Matrix.vecCons (OfNat.ofNat 0) (Matrix.vecCons a Matrix.vecEmpty)))))))))));
+  And (LT.lt (DFunLike.coe MeasureTheory.MeasureSpace.volume P) Top.top)
+    (And
+      (LT.lt (DFunLike.coe (MeasureTheory.Measure.euclideanHausdorffMeasure (OfNat.ofNat 2)) (frontier P))
+        Top.top)
+      (And (LT.lt (OfNat.ofNat 0) A)
+        (And (LE.le (HMul.hMul c (HPow.hPow V (OfNat.ofNat 2))) (HPow.hPow A (OfNat.ofNat 3)))
+          (Iff (Eq (HPow.hPow A (OfNat.ofNat 3)) (HMul.hMul c (HPow.hPow V (OfNat.ofNat 2))))
+            (Exists
+              (fun (s : Real) =>
+              Exists
+                (fun (e :
+                    IsometryEquiv (EuclideanSpace Real (Fin (OfNat.ofNat 3)))
+                      (EuclideanSpace Real (Fin (OfNat.ofNat 3)))) =>
+                And (LT.lt (OfNat.ofNat 0) s)
+                  (Eq P
+                    (Set.image
+                      (fun (x : EuclideanSpace Real (Fin (OfNat.ofNat 3))) =>
+                      DFunLike.coe e (HSMul.hSMul s x)) (DFunLike.coe (convexHull Real) I)))))))))) :=
+  _
+
+theorem SteinerBoundary.minimum (V : Real) (hv : LT.lt (OfNat.ofNat 0) V) :
+  Exists
+    (fun (X : Finset SteinerVolume.E) =>
+    And (Eq (Finset.card X) (OfNat.ofNat 12))
+      (And (Steiner.Regular (SteinerCount.hull X))
+        (And (Eq (MeasureTheory.Measure.real MeasureTheory.MeasureSpace.volume (SteinerCount.hull X)) V)
+          (And
+            (LT.lt
+              (DFunLike.coe (MeasureTheory.Measure.euclideanHausdorffMeasure (OfNat.ofNat 2))
+                (frontier (SteinerCount.hull X))) Top.top)
+            (forall (Y : Finset SteinerVolume.E),
+            LE.le (Finset.card Y) (OfNat.ofNat 12) → Eq
+                (MeasureTheory.Measure.real MeasureTheory.MeasureSpace.volume (SteinerCount.hull Y)) V →
+            And
+              (LE.le
+                (DFunLike.coe (MeasureTheory.Measure.euclideanHausdorffMeasure (OfNat.ofNat 2))
+                  (frontier (SteinerCount.hull X)))
+                (DFunLike.coe (MeasureTheory.Measure.euclideanHausdorffMeasure (OfNat.ofNat 2))
+                  (frontier (SteinerCount.hull Y))))
+              (Iff
+                (Eq
+                  (DFunLike.coe (MeasureTheory.Measure.euclideanHausdorffMeasure (OfNat.ofNat 2))
+                    (frontier (SteinerCount.hull Y)))
+                  (DFunLike.coe (MeasureTheory.Measure.euclideanHausdorffMeasure (OfNat.ofNat 2))
+                    (frontier (SteinerCount.hull X))))
+                (Exists
+                  (fun (e : IsometryEquiv SteinerVolume.E SteinerVolume.E) =>
+                  Eq (SteinerCount.hull Y) (Set.image (DFunLike.coe e) (SteinerCount.hull X)))))))))) :=
+  _
+
+theorem SteinerScope.well_defined :
+  forall {P : Set SteinerScope.E},
+  SteinerScope.eligible P → Exists
+    (fun (m : Nat) =>
+    Exists
+      (fun (S : Real) =>
+      And (Steiner.HasSurface P m S)
+        (And (LT.lt (OfNat.ofNat 0) S)
+          (forall (n : Nat) (T : Real), Steiner.HasSurface P n T → And (Eq n m) (Eq T S))))) :=
+  _
+
+axiom propext {a b : Sort 0} : Iff a b → Eq a b
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Sort 0} {a b : α} :
+  r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+Checked 55087 declarations with no errors

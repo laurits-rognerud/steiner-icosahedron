@@ -1,0 +1,51 @@
+{
+  "region": "us-central1",
+  "config_sha256": "7fa570b9f3f27c69b2736f66be3339f406f93d3d9fe285b04baf24d7b3d2544b",
+  "build": {
+    "status": "SUCCESS",
+    "createTime": "2026-12-26T02:10:34.446762077Z",
+    "startTime": "2026-12-26T02:10:35.125715197Z",
+    "finishTime": "2026-12-26T02:54:05.301312Z"
+  },
+  "report": {
+    "source_sha256": "94767fd3bbe5353d92010e720d16e46c0a6976145eeeef779e64b46d3e7eead3",
+    "lean": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+    "mathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+    "allowed_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "exports": {
+      "Base": {
+        "sha256": "b29dbf93680bfd903d5680c35aa5250deefd4322357033ff263185a61814f258",
+        "reference": "b29dbf93680bfd903d5680c35aa5250deefd4322357033ff263185a61814f258",
+        "matches": true,
+        "declarations": 54188,
+        "lean_exit": 0,
+        "nanoda_exit": 0,
+        "roots": [
+          "SteinerRigid.steiner",
+          "SteinerRigid.fixed_volume"
+        ]
+      },
+      "Scope": {
+        "sha256": "6a4df5e8e8e4a1016a83006839a212c474ff9c7678f8b3ad1da5934342333e51",
+        "reference": "6a4df5e8e8e4a1016a83006839a212c474ff9c7678f8b3ad1da5934342333e51",
+        "matches": true,
+        "declarations": 55087,
+        "lean_exit": 0,
+        "nanoda_exit": 0,
+        "roots": [
+          "SteinerScope.original",
+          "SteinerBoundary.sharp",
+          "SteinerBoundary.minimum",
+          "SteinerScope.well_defined"
+        ]
+      }
+    },
+    "fresh_replay": "SteinerRigid passed",
+    "files_rechecked": 251,
+    "all_hashes_match": true
+  }
+}

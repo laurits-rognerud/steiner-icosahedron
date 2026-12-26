@@ -1,0 +1,9 @@
+Lean 4.35.0
+leanchecker --from-export Steiner.export
+Lean default kernel accepts the solution
+exit 0
+
+Nanoda 0.4.19
+nanoda_bin scripts/nanoda.json < Steiner.export
+See NANODA.txt
+exit 0

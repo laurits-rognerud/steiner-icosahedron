@@ -1,0 +1,10 @@
+Integer coordinates. N counts facets, D counts nontriangular facets.
+W sums sides minus two, I counts intermediate generators with multiplicity.
+B equals twice the generator count minus four. The final column maps side count to facet count.
+Example                       X  N  D  N+D    W    I    B  Facets
+Tetrahedron                   4  4  0    4    4    4    4  {3: 4}
+Cube                          8  6  6   12   12   12   12  {4: 6}
+Cube with extra points       12  6  6   12   12   15   20  {4: 6}
+Cuboctahedron                12 14  6   20   20   20   20  {3: 8, 4: 6}
+Hexagonal prism              12  8  8   16   20   20   20  {4: 6, 6: 2}
+Decagonal bipyramid          12 20  0   20   20   20   20  {3: 20}

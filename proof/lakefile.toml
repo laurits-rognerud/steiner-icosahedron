@@ -1,0 +1,42 @@
+name = "steinerscalar"
+version = "0.1.0"
+allowNonModules = true
+defaultTargets = ["SteinerRigid"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.35.0"
+
+[[lean_lib]]
+name = "SteinerPilot"
+
+[[lean_lib]]
+name = "Isoperimetric"
+
+[[lean_lib]]
+name = "SteinerVolume"
+
+[[lean_lib]]
+name = "SteinerSection"
+
+[[lean_lib]]
+name = "Steiner"
+
+[[lean_lib]]
+name = "SteinerSpread"
+
+[[lean_lib]]
+name = "SteinerRadial"
+
+[[lean_lib]]
+name = "SteinerTriangle"
+
+[[lean_lib]]
+name = "SteinerCount"
+
+[[lean_lib]]
+name = "SteinerScalar"
+
+[[lean_lib]]
+name = "SteinerRigid"

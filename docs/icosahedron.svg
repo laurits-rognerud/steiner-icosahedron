@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" role="img">
+  <title>A regular icosahedron</title>
+  <desc>Orthographic view of the convex hull of the cyclic placements of (0, ±1, ±φ), with φ the golden ratio.</desc>
+  <g stroke="#e8fbfa" stroke-width="2.4" stroke-linejoin="round">
+    <polygon points="66.62,238.10 101.57,262.56 13.00,149.13" fill="#1e939b"/>
+    <polygon points="101.57,262.56 205.53,274.88 237.77,208.65" fill="#145973"/>
+    <polygon points="101.57,262.56 13.00,149.13 118.77,130.93" fill="#73c3c1"/>
+    <polygon points="101.57,262.56 118.77,130.93 237.77,208.65" fill="#1f949c"/>
+    <polygon points="94.47,25.12 198.43,37.44 233.38,61.90" fill="#74c3c1"/>
+    <polygon points="94.47,25.12 13.00,149.13 118.77,130.93" fill="#c8f2e6"/>
+    <polygon points="94.47,25.12 118.77,130.93 233.38,61.90" fill="#a8e0d8"/>
+    <polygon points="287.00,150.87 205.53,274.88 237.77,208.65" fill="#124364"/>
+    <polygon points="287.00,150.87 233.38,61.90 237.77,208.65" fill="#166f82"/>
+    <polygon points="118.77,130.93 233.38,61.90 237.77,208.65" fill="#40a6aa"/>
+  </g>
+</svg>

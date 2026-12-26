@@ -1,0 +1,71 @@
+def Steiner.Target :
+  Sort 0 :=
+  forall (X : Finset Steiner.Space),
+  LE.le (Finset.card X) (OfNat.ofNat 12) → (let P : Set Steiner.Space :=
+    DFunLike.coe (convexHull Real) (SetLike.coe X);
+  Set.Nonempty (interior P) → And
+    (Exists (fun (n : Nat) => Exists (fun (S : Real) => Steiner.HasSurface P n S)))
+    (forall (n : Nat) (S : Real),
+    Steiner.HasSurface P n S → (let V : Real :=
+      MeasureTheory.Measure.real MeasureTheory.MeasureSpace.volume P;
+    And (LT.lt (OfNat.ofNat 0) V)
+      (And (LT.lt (OfNat.ofNat 0) S)
+        (And (LE.le n (OfNat.ofNat 20))
+          (And
+            (LE.le (HMul.hMul Steiner.c (HPow.hPow V (OfNat.ofNat 2)))
+              (HPow.hPow S (OfNat.ofNat 3)))
+            (And
+              (Iff
+                (Eq (HPow.hPow S (OfNat.ofNat 3))
+                  (HMul.hMul Steiner.c (HPow.hPow V (OfNat.ofNat 2)))) (Steiner.Regular P))
+              (LT.lt n (OfNat.ofNat 20) → LT.lt
+                (HMul.hMul
+                  (HMul.hMul Steiner.c
+                    (HAdd.hAdd (OfNat.ofNat 1)
+                      (HMul.hMul (HDiv.hDiv (OfNat.ofNat 3) (OfNat.ofNat 800))
+                        (Nat.cast (Min.min (HSub.hSub (OfNat.ofNat 20) n) (OfNat.ofNat 2))))))
+                  (HPow.hPow V (OfNat.ofNat 2))) (HPow.hPow S (OfNat.ofNat 3))))))))))
+
+theorem SteinerRigid.steiner : Steiner.Target := _
+
+theorem SteinerRigid.fixed_volume :
+  forall {V : Real},
+  LT.lt (OfNat.ofNat 0) V → Exists
+    (fun (X : Finset SteinerVolume.E) =>
+    Exists
+      (fun (S : Real) =>
+      And (Eq (Finset.card X) (OfNat.ofNat 12))
+        (And (Set.Nonempty (interior (SteinerCount.hull X)))
+          (And (Steiner.Regular (SteinerCount.hull X))
+            (And
+              (Eq
+                (MeasureTheory.Measure.real MeasureTheory.MeasureSpace.volume (SteinerCount.hull X))
+                V)
+              (And (Steiner.HasSurface (SteinerCount.hull X) (OfNat.ofNat 20) S)
+                (And (LT.lt (OfNat.ofNat 0) S)
+                  (And
+                    (Eq (HPow.hPow S (OfNat.ofNat 3))
+                      (HMul.hMul Steiner.c (HPow.hPow V (OfNat.ofNat 2))))
+                    (forall (Y : Finset SteinerVolume.E),
+                    LE.le (Finset.card Y) (OfNat.ofNat 12) → Set.Nonempty
+                        (interior (SteinerCount.hull Y)) →
+                    Eq
+                        (MeasureTheory.Measure.real MeasureTheory.MeasureSpace.volume
+                          (SteinerCount.hull Y)) V →
+                    (forall (m : Nat) (T : Real),
+                    Steiner.HasSurface (SteinerCount.hull Y) m T → And (LE.le S T)
+                      (Iff (Eq T S)
+                        (Exists
+                          (fun (e : IsometryEquiv SteinerVolume.E SteinerVolume.E) =>
+                          Eq (SteinerCount.hull Y)
+                            (Set.image (DFunLike.coe e) (SteinerCount.hull X))))))))))))))) :=
+  _
+
+axiom propext {a b : Sort 0} : Iff a b → Eq a b
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Sort 0} {a b : α} :
+  r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+Checked 54188 declarations with no errors

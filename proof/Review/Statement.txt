@@ -1,0 +1,31 @@
+SteinerScope.original (A : ℝ) (hA : 0 < A) :
+  let F := EuclideanSpace ℝ (Fin 3);
+  have I :=
+    {p |
+      ∃ a b,
+        (a = 1 ∨ a = -1) ∧
+          (b = 1 ∨ b = -1) ∧
+            have w := b * ((1 + √5) / 2);
+            p = !₂[0, a, w] ∨ p = !₂[a, w, 0] ∨ p = !₂[w, 0, a]};
+  ∃ P,
+    IsCompact P ∧
+      Convex ℝ P ∧
+        (interior P).Nonempty ∧
+          (Set.extremePoints ℝ P).encard = 12 ∧
+            (∃ s e, 0 < s ∧ P = (fun x => e (s • x)) '' (convexHull ℝ) I) ∧
+              (MeasureTheory.Measure.euclideanHausdorffMeasure 2) (frontier P) = ENNReal.ofReal A ∧
+                MeasureTheory.volume P = ENNReal.ofReal √(A ^ 3 / (1080 * √3 / (7 + 3 * √5))) ∧
+                  ∀ (Q : Set F),
+                    IsCompact Q →
+                      Convex ℝ Q →
+                        (Set.extremePoints ℝ Q).encard ≤ 12 →
+                          (MeasureTheory.Measure.euclideanHausdorffMeasure 2) (frontier Q) = ENNReal.ofReal A →
+                            MeasureTheory.volume Q ≤ MeasureTheory.volume P ∧
+                              (MeasureTheory.volume Q = MeasureTheory.volume P ↔ ∃ e, Q = ⇑e '' P)
+'SteinerBoundary.surface_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SteinerBoundary.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SteinerBoundary.minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SteinerScope.vertices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SteinerScope.well_defined' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SteinerScope.fixed_area' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SteinerScope.original' depends on axioms: [propext, Classical.choice, Quot.sound]

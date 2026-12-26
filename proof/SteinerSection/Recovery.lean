@@ -1,4 +1,8 @@
-import SteinerSection.Identities
+module
+
+public import SteinerSection.Identities
+
+public section
 
 open Set Filter MeasureTheory SteinerVolume
 open scoped Topology InnerProductSpace Pointwise Classical

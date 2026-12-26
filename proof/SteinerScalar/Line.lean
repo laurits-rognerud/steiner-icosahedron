@@ -1,5 +1,10 @@
-import SteinerScalar.Cut
-import SteinerScalar.WedgeSlice
+module
+
+public import SteinerScalar.Cut
+public import SteinerScalar.WedgeSlice
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+
+@[expose] public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerSection SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

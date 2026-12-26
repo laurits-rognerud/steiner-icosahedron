@@ -1,2 +1,4 @@
-import SteinerCount
-import SteinerScalar.Sharp
+module
+
+public import SteinerCount
+public import SteinerScalar.Sharp

@@ -1,5 +1,9 @@
-import SteinerPilot.Plane
-import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
+module
+
+public import SteinerPilot.Plane
+public import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
+
+@[expose] public section
 
 open Set Filter MeasureTheory
 open scoped Topology InnerProductSpace
@@ -13,13 +17,13 @@ abbrev B := WithLp 2 (ℝ × F)
 
 open scoped RealInnerProductSpace
 
-private def baseFrame : E ≃ₗᵢ[ℝ] B :=
+def baseFrame : E ≃ₗᵢ[ℝ] B :=
   let hd : Module.finrank ℝ B = 3 := by
     rw [(WithLp.linearEquiv 2 ℝ (ℝ × F)).finrank_eq, Module.finrank_prod]
     simp [F]
   ((stdOrthonormalBasis ℝ B).reindex (finCongr hd)).repr.symm
 
-private def axis : B := WithLp.toLp 2 ((1:ℝ),(0:F))
+def axis : B := WithLp.toLp 2 ((1:ℝ),(0:F))
 
 /-- Choose an orthonormal coordinate system with normal as first axis. -/
 def rot (n : E) : E ≃ₗᵢ[ℝ] B :=

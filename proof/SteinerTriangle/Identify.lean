@@ -1,4 +1,8 @@
-import SteinerTriangle.Leg
+module
+
+public import SteinerTriangle.Leg
+
+public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerPilot SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

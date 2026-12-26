@@ -1,4 +1,8 @@
-import SteinerSpread.Cauchy
+module
+
+public import SteinerSpread.Cauchy
+
+@[expose] public section
 
 open Set Filter MeasureTheory SteinerVolume
 open scoped Topology InnerProductSpace Classical

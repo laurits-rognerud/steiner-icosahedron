@@ -1,4 +1,8 @@
-import SteinerSection.Planar
+module
+
+public import SteinerSection.Planar
+
+public section
 
 open Set Filter MeasureTheory SteinerVolume
 open scoped Topology InnerProductSpace Pointwise Classical

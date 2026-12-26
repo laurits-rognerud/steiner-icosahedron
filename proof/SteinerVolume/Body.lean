@@ -1,4 +1,8 @@
-import SteinerVolume.Frame
+module
+
+public import SteinerVolume.Frame
+
+@[expose] public section
 
 open Set Filter MeasureTheory
 open scoped Topology InnerProductSpace

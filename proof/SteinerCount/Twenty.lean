@@ -1,4 +1,8 @@
-import SteinerCount.Surface
+module
+
+public import SteinerCount.Surface
+
+public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerSection SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

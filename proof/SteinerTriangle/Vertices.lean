@@ -1,5 +1,9 @@
-import SteinerTriangle.Plane
-import SteinerRadial
+module
+
+public import SteinerTriangle.Plane
+public import SteinerRadial
+
+@[expose] public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerPilot SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

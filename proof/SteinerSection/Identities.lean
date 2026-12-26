@@ -1,4 +1,8 @@
-import SteinerSection.Comparison
+module
+
+public import SteinerSection.Comparison
+
+@[expose] public section
 
 open Set Filter MeasureTheory SteinerVolume
 open scoped Topology InnerProductSpace Pointwise Classical

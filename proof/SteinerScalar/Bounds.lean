@@ -1,5 +1,9 @@
-import SteinerScalar.Choice
-import SteinerScalar.Polynomial
+module
+
+public import SteinerScalar.Choice
+public import SteinerScalar.Polynomial
+
+@[expose] public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerSection SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

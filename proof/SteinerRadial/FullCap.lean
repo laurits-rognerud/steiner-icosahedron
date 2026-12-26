@@ -1,6 +1,10 @@
-import SteinerRadial.Disk
-import SteinerRadial.Geometry
-import SteinerRadial.Fubini
+module
+
+public import SteinerRadial.Disk
+public import SteinerRadial.Geometry
+public import SteinerRadial.Fubini
+
+public section
 
 open Set Filter MeasureTheory SteinerVolume
 open scoped Topology InnerProductSpace Pointwise Classical

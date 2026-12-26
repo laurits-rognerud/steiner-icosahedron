@@ -1,4 +1,8 @@
-import SteinerCount.ChartPlane
+module
+
+public import SteinerCount.ChartPlane
+
+public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerSection SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

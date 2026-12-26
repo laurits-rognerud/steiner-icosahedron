@@ -1,0 +1,3 @@
+'SteinerPalomar.fixed_area' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SteinerPalomar.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SteinerPalomar.fixed_volume' depends on axioms: [propext, Classical.choice, Quot.sound]

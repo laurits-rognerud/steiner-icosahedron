@@ -1,5 +1,9 @@
-import SteinerSpread.Moments
-import SteinerSpread.Union
+module
+
+public import SteinerSpread.Moments
+public import SteinerSpread.Union
+
+@[expose] public section
 
 open Set Filter MeasureTheory SteinerVolume
 open scoped Topology InnerProductSpace Classical

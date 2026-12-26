@@ -1,5 +1,9 @@
-import SteinerSection.Sharp
-import SteinerSection.PyramidSides
+module
+
+public import SteinerSection.Sharp
+public import SteinerSection.PyramidSides
+
+@[expose] public section
 
 open Set MeasureTheory SteinerVolume SteinerVolume.PyramidTest
 open scoped Topology InnerProductSpace Classical

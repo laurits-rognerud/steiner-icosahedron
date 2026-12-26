@@ -1,4 +1,8 @@
-import SteinerCount.Rebase
+module
+
+public import SteinerCount.Rebase
+
+public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerSection SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

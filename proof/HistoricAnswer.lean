@@ -1,5 +1,9 @@
-import HistoricQuestion
-import SteinerScopeAudit
+module
+
+public import HistoricQuestion
+public import SteinerScopeAudit
+
+public section
 
 open MeasureTheory
 theorem answerToIcosahedralQuestion : IcosahedralQuestion := by

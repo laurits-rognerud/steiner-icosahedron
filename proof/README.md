@@ -1,26 +1,14 @@
 # Steiner’s icosahedral conjecture in Lean
 
-**At each prescribed positive boundary area, a regular icosahedron uniquely maximizes volume up to isometry among compact convex sets in three dimensions with at most twelve extreme points.** Every convex polyhedron of Steiner’s icosahedral type is included.
+At each prescribed positive boundary area, a regular icosahedron uniquely maximizes volume up to isometry among compact convex sets in three dimensions with at most twelve extreme points. The proof and formalization are AI-generated, human-directed and unrefereed.
 
-Start with the [independent question](HistoricQuestion.lean) and [historical and geometric review](Review/Steiner-Scope-Review.md). The question imports Mathlib alone. The [short answer](HistoricAnswer.lean) applies the [fixed-area theorem](SteinerScopeAudit.lean), which appears at the end of that file. [Statement.txt](Review/Statement.txt) shows what Lean checked. No facet list or geometric regularity constraint occurs on the competitor side.
+The [three comparison statements](Challenge.lean) use only Mathlib, with ordinary volume and normalized Euclidean Hausdorff boundary area. [Solution](Solution.lean) derives them from the [boundary and scope theorems](SteinerScopeAudit.lean). The fixed-area maximum, the sharp inequality and the minimum-area conclusion are separate declarations. The historical formulation of the fixed-area problem is discussed in the [scope note](../docs/history.md).
 
-## Reproduce the review
-
-From this directory run the following in Bash, with Python 3 and Elan installed.
-
-~~~sh
-bash Review/replay.sh
-~~~
-
-For the quick exact coordinate and counterexample checks alone, use `python3 Review/check_geometry.py`. The full recipe builds dependencies and the original project, checks the three supplemental files and runs both kernels on the direct fixed-area theorem and three related results. See the [verification record](Review/Checks.txt), the [Lean output](Review/LeanExport.txt) and the [Nanoda output](Review/Nanoda.txt). The companion export archive can be checked directly with the pinned Lean toolchain.
-
-The default Lake target remains the underlying theorem. All 208 original project modules are unchanged. The remaining sections and the older logs at the root refer to the underlying theorem, which has its own smaller export. The review checks and the larger fixed-area export are documented in Review.
+For reproduction, see the [current checks](../verification/README.md). Logs under this directory with the extension `.txt` belong to [v1.0.0](https://github.com/laurits-rognerud/steiner-icosahedron/tree/v1.0.0). They were preserved for comparison.
 
 ## Underlying twelve-vertex theorem
 
-**At any positive volume, the regular icosahedron uniquely minimizes surface area up to isometry among three-dimensional convex hulls of at most twelve points.**
-
-The two entry points are [SteinerRigid.steiner](SteinerRigid/Target.lean), which proves the original [Steiner.Target](Steiner/Target.lean), and [SteinerRigid.fixed_volume](SteinerRigid/Minimum.lean), which constructs a minimizer at every positive volume and compares every competitor to it. The exact statements and axioms are in [RESULT.txt](RESULT.txt).
+[SteinerRigid.steiner](SteinerRigid/Target.lean) proves [Steiner.Target](Steiner/Target.lean). [SteinerRigid.fixed_volume](SteinerRigid/Minimum.lean) constructs a minimizer at every positive volume. The following outline includes the stronger facet-count estimates proved in the development. Only the three explicit claims in [Challenge](Challenge.lean) are selected by Comparator.
 
 ## Statement
 
@@ -80,52 +68,3 @@ $$
 | EJ | I | K |
 
 [The nine identities](SteinerRigid/Moves.lean) use $\varphi^2=\varphi+1$. Each move retains the same translation and scale. A point of norm $R$ on a comparison face must come from an original generator. Otherwise the entire finite generating set on that face, hence its convex hull, would lie strictly on the inner side of the tangent plane to the ball at the point. [Walk](SteinerRigid/Walk.lean) proves this statement. The moves therefore give [all twelve model points](SteinerRigid/Twelve.lean) in the transformed input. They are distinct, and the input has at most twelve elements. [Congruent](SteinerRigid/Congruent.lean) undoes the normalization.
-
-## Reproduce the formal checks
-
-Use Elan and Python 3 in the extracted project directory. Lean and Mathlib are pinned to 4.35.0. The first dependency download requires network access unless cached.
-
-~~~sh
-sha256sum -c SHA256SUMS
-lake exe cache get
-lake build
-lake env lean scripts/Result.lean
-python3 scripts/check.py
-lake env lean scripts/Interface.lean
-lake env lean scripts/Counts.lean
-LEAN_NUM_THREADS=1 lake env leanchecker --fresh --verbose SteinerRigid
-~~~
-
-For a small entry point after building, put these lines in a new Lean file in the project directory and use `lake env lean` on it.
-
-~~~lean
-import SteinerRigid
-
-example : Steiner.Target := SteinerRigid.steiner
-#print axioms SteinerRigid.steiner
-#check SteinerRigid.fixed_volume
-#print axioms SteinerRigid.fixed_volume
-~~~
-
-The internal Lake package name remains `steinerscalar`. The default build target is `SteinerRigid`. The archive includes the Lean sources, pinned manifest, check scripts, and results. Dependencies are described in [THIRD_PARTY.md](THIRD_PARTY.md).
-
-[BUILD.txt](BUILD.txt) documents the build. [AUDIT.txt](AUDIT.txt) covers 908 declarations. Both final theorems depend only on `propext`, `Classical.choice`, and `Quot.sound`. [INTERFACE.txt](INTERFACE.txt) displays intermediate definitions and statements. [REPLAY.txt](REPLAY.txt) records the per-module replay for 208 local modules, including the earlier results for 193 unchanged sources. The original target and constants match the starter archive byte for byte. A separate source rebuild with an empty project build directory and the same dependency cache produced matching binaries for all 208 local modules on the build machine, with byte-identical statements and axiom audit.
-
-The full `--fresh` check also passed. It starts with an empty kernel environment and replays the safe, total declarations of the imported environment, including dependencies. The per-module check and this additional replay use the same Lean kernel. The fresh replay took about 19 minutes on the build machine.
-
-The optional companion SteinerTwelveProof.lean collects the fourteen implementation files in SteinerRigid in dependency order. It imports SteinerScalar. To check it, place it in the built project directory and run `lake env lean SteinerTwelveProof.lean`. In one Lean session use either the companion or the SteinerRigid import because both declare the same names. The ZIP already contains the modular version of the complete proof.
-
-## Check the exported proofs with a second kernel
-
-Nanoda 0.4.19 checked 54,188 declarations, covering both final theorems and their transitive dependencies. Lean also accepted the same export. The [checker record](EXPORT.txt) gives both exit codes. The [Nanoda report](NANODA.txt) displays the target, the two theorem types and the three allowed axioms. The [configuration](scripts/nanoda.json) rejects every other axiom. In the printout, underscores hide checked proof bodies because the pretty printer has proofs disabled. The export contains the bodies.
-
-~~~sh
-ulimit -s 65536
-lake env leanexport SteinerRigid -- SteinerRigid.steiner SteinerRigid.fixed_volume > Steiner.export
-lake env nanoda_bin scripts/nanoda.json < Steiner.export
-lake env leanchecker --from-export Steiner.export
-~~~
-
-These commands use Bash on Linux, with a 64 MiB stack limit. The export is 400,605,425 bytes, with SHA-256 digest `b29dbf93680bfd903d5680c35aa5250deefd4322357033ff263185a61814f258`. The separate proof export archive contains this file if you prefer to check the elaborated terms directly.
-
-This work was produced with AI assistance. The two type checkers provide machine verification. A mathematical reviewer can assess the correspondence of the formal statement to the intended problem and reproduce the checks on a separate machine.

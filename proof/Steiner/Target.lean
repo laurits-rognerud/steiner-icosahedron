@@ -1,6 +1,10 @@
-import Steiner.Constants
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import Mathlib.Analysis.Convex.Hull
+module
+
+public import Steiner.Constants
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import Mathlib.Analysis.Convex.Hull
+
+@[expose] public section
 
 /-! Proposed mathematical specification, open for review.
     Target is a proposition. There is no declaration here of a proof of it. -/

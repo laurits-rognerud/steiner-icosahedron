@@ -1,4 +1,8 @@
-import SteinerCount.Return
+module
+
+public import SteinerCount.Return
+
+public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerSection SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

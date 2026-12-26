@@ -1,5 +1,9 @@
-import SteinerPilot.Slice
-import SteinerPilot.Derivative
+module
+
+public import SteinerPilot.Slice
+public import SteinerPilot.Derivative
+
+public section
 
 open Set Filter MeasureTheory
 open scoped Topology

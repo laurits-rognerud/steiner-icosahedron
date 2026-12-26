@@ -1,8 +1,12 @@
-import SteinerTriangle.Frame
-import SteinerTriangle.Flat
-import SteinerTriangle.Sym
-import SteinerTriangle.Area
-import SteinerTriangle.Minimum
+module
+
+public import SteinerTriangle.Frame
+public import SteinerTriangle.Flat
+public import SteinerTriangle.Sym
+public import SteinerTriangle.Area
+public import SteinerTriangle.Minimum
+
+@[expose] public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerPilot SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

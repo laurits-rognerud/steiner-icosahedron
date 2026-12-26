@@ -1,4 +1,8 @@
-import SteinerRigid
+module
+
+public import SteinerRigid
+
+public section
 
 #print axioms SteinerPilot.local_window
 #print axioms SteinerPilot.mixed_cap

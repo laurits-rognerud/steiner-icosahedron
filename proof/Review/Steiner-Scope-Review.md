@@ -1,5 +1,7 @@
 # Does the Lean theorem settle Steiner’s icosahedral conjecture?
 
+> This report records v1.0.0. The old file counts, commands and export digests apply to that release. For the module port see the [current audit](../../verification/README.md).
+
 **Yes, under Steiner’s own definition of the comparison class.** The fixed-area theorem covers every convex polyhedron of icosahedral type. In fact it covers every compact convex set in Euclidean three-space with at most twelve extreme points, regardless of its face structure. It constructs an extremizer at each positive area and proves uniqueness up to Euclidean isometry.
 
 Three AI reviewers worked separately on the historical sources, the geometric definitions and possible counterexamples. This report combines their findings with a new Lean proof connecting the existing project to a direct statement. All three reviews used the same model family. They supply neither human peer review nor an independent proof of the underlying sharp inequality. No priority claim is made here.

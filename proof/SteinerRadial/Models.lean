@@ -1,4 +1,8 @@
-import SteinerRadial.Compare
+module
+
+public import SteinerRadial.Compare
+
+@[expose] public section
 
 open Set Filter MeasureTheory SteinerVolume
 open scoped Topology InnerProductSpace Pointwise Classical

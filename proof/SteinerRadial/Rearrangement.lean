@@ -1,4 +1,8 @@
-import SteinerRadial.Disk
+module
+
+public import SteinerRadial.Disk
+
+public section
 
 open Set Filter MeasureTheory SteinerVolume
 open scoped Topology InnerProductSpace Pointwise Classical

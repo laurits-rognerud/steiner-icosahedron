@@ -1,5 +1,9 @@
-import SteinerSpread.Charges
-import SteinerSection.Comparison
+module
+
+public import SteinerSpread.Charges
+public import SteinerSection.Comparison
+
+public section
 
 open Set Filter MeasureTheory SteinerVolume
 open scoped Topology InnerProductSpace Classical

@@ -1,4 +1,8 @@
-import SteinerTriangle.Chord
+module
+
+public import SteinerTriangle.Chord
+
+public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerPilot SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

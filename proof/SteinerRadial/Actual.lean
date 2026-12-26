@@ -1,8 +1,12 @@
-import SteinerRadial.Equality
-import SteinerRadial.Formula
-import SteinerRadial.Rearrangement
-import SteinerRadial.ModelArea
-import SteinerSpread
+module
+
+public import SteinerRadial.Equality
+public import SteinerRadial.Formula
+public import SteinerRadial.Rearrangement
+public import SteinerRadial.ModelArea
+public import SteinerSpread
+
+@[expose] public section
 
 open Set Filter MeasureTheory SteinerVolume
 open scoped Topology InnerProductSpace Pointwise Classical

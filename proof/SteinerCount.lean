@@ -1,2 +1,4 @@
-import SteinerTriangle
-import SteinerCount.Target
+module
+
+public import SteinerTriangle
+public import SteinerCount.Target

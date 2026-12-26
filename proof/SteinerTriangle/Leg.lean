@@ -1,4 +1,8 @@
-import SteinerTriangle.Align
+module
+
+public import SteinerTriangle.Align
+
+public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerPilot SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

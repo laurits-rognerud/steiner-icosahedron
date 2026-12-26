@@ -1,3 +1,5 @@
-import SteinerVolume
-import SteinerSection.Collapse
-import SteinerSection.Strict
+module
+
+public import SteinerVolume
+public import SteinerSection.Collapse
+public import SteinerSection.Strict

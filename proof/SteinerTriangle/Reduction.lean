@@ -1,4 +1,8 @@
-import SteinerTriangle.Comparison
+module
+
+public import SteinerTriangle.Comparison
+
+public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerPilot SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

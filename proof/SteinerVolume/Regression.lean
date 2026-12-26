@@ -1,4 +1,8 @@
-import SteinerVolume.PyramidTest
+module
+
+public import SteinerVolume.PyramidTest
+
+public section
 
 open Set MeasureTheory
 noncomputable section

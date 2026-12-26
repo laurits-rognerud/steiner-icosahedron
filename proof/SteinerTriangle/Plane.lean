@@ -1,4 +1,8 @@
-import SteinerTriangle.Identify
+module
+
+public import SteinerTriangle.Identify
+
+@[expose] public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerPilot SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

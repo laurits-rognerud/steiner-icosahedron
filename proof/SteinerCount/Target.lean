@@ -1,5 +1,9 @@
-import SteinerCount.Sharp
-import SteinerCount.Twenty
+module
+
+public import SteinerCount.Sharp
+public import SteinerCount.Twenty
+
+@[expose] public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerSection SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

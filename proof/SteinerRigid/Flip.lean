@@ -1,4 +1,8 @@
-import SteinerRigid.Neighbor
+module
+
+public import SteinerRigid.Neighbor
+
+@[expose] public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerSection SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

@@ -1,5 +1,9 @@
-import SteinerCount.ModelPoints
-import SteinerCount.HullBound
+module
+
+public import SteinerCount.ModelPoints
+public import SteinerCount.HullBound
+
+public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerSection SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

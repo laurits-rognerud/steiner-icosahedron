@@ -1,5 +1,9 @@
-import SteinerScalar.Window
-import SteinerScalar.Disk
+module
+
+public import SteinerScalar.Window
+public import SteinerScalar.Disk
+
+@[expose] public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerSection SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

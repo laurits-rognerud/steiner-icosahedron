@@ -1,4 +1,8 @@
-import SteinerScalar.Degree
+module
+
+public import SteinerScalar.Degree
+
+@[expose] public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerSection SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

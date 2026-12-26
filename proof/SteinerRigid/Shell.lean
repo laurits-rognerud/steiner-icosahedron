@@ -1,4 +1,8 @@
-import SteinerRigid.Tips
+module
+
+public import SteinerRigid.Tips
+
+@[expose] public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerSection SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

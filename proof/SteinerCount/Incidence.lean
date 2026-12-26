@@ -1,4 +1,8 @@
-import SteinerCount.PlaneLimit
+module
+
+public import SteinerCount.PlaneLimit
+
+public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerSection SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

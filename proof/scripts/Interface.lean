@@ -1,4 +1,9 @@
-import SteinerRigid
+module
+
+public import SteinerRigid
+
+public section
+
 open SteinerVolume
 #print SteinerVolume.Exposed
 #print SteinerVolume.InteriorPoint

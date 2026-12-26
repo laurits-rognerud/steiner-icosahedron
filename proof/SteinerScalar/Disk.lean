@@ -1,7 +1,11 @@
-import SteinerScalar.Clip
-import SteinerScalar.DiskLow
-import SteinerScalar.DiskMid
-import SteinerScalar.DiskHigh
+module
+
+public import SteinerScalar.Clip
+public import SteinerScalar.DiskLow
+public import SteinerScalar.DiskMid
+public import SteinerScalar.DiskHigh
+
+public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerSection SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

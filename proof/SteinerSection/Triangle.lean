@@ -1,4 +1,8 @@
-import SteinerSection.ThreeSides
+module
+
+public import SteinerSection.ThreeSides
+
+@[expose] public section
 
 open Set Filter MeasureTheory SteinerVolume
 open scoped Topology InnerProductSpace Pointwise Classical

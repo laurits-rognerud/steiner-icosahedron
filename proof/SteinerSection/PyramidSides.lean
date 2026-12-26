@@ -1,5 +1,9 @@
-import SteinerSection.SideCount
-import SteinerVolume.Regression
+module
+
+public import SteinerSection.SideCount
+public import SteinerVolume.Regression
+
+@[expose] public section
 
 open Set MeasureTheory SteinerVolume SteinerVolume.PyramidTest
 open scoped InnerProductSpace Classical

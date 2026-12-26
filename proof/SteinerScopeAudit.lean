@@ -1,7 +1,11 @@
-import SteinerRigid
-import Mathlib.Analysis.Convex.KreinMilman
-import Mathlib.Geometry.Euclidean.Volume.Measure
-import Mathlib.Analysis.Convex.Measure
+module
+
+public import SteinerRigid
+public import Mathlib.Analysis.Convex.KreinMilman
+public import Mathlib.Geometry.Euclidean.Volume.Measure
+public import Mathlib.Analysis.Convex.Measure
+
+@[expose] public section
 
 /-!
 # The icosahedral assertion in Steiner, Second Memoir, §64 II

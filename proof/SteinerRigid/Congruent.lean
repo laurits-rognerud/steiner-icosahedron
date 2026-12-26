@@ -1,4 +1,8 @@
-import SteinerRigid.Twelve
+module
+
+public import SteinerRigid.Twelve
+
+public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerSection SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

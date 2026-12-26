@@ -1,5 +1,9 @@
-import SteinerScalar.Slope
-import SteinerScalar.Checks
+module
+
+public import SteinerScalar.Slope
+public import SteinerScalar.Checks
+
+@[expose] public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerSection SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

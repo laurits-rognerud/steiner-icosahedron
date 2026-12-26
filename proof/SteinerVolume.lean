@@ -1,3 +1,5 @@
-import SteinerPilot
-import SteinerVolume.Comparison
-import SteinerVolume.Regression
+module
+
+public import SteinerPilot
+public import SteinerVolume.Comparison
+public import SteinerVolume.Regression

@@ -1,7 +1,12 @@
-/- Modified 24 December 2026. Adapted proof syntax and measure API for Lean v4.35.0. See THIRD_PARTY.md. -/
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+module
 
-import Isoperimetric.Basic
+/- Modified on 26 December 2026 to use Lean modules and public imports. -/
+/- Modified 24 December 2026. Adapted proof syntax and measure API for Lean v4.35.0. See THIRD_PARTY.md. -/
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+
+public import Isoperimetric.Basic
+
+@[expose] public section
 
 open MeasureTheory Set
 open scoped Pointwise

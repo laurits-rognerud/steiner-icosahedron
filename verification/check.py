@@ -1,18 +1,18 @@
-"""Compare the checkout with the reviewed project and its recorded results."""
+"""Audit this module port against the exact v1.0.0 archive and check both manifests."""
 import argparse
 import hashlib
 import json
 from pathlib import Path
 import subprocess
 import sys
-import tempfile
+import re
 import zipfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 PROJECT = ROOT / "proof"
 SNAPSHOT = HERE / "rebuild" / "Steiner-Reviewed-Lean.zip"
-RUNNER = HERE / "rebuild" / "verify.py"
+V1_DIGEST = "94767fd3bbe5353d92010e720d16e46c0a6976145eeeef779e64b46d3e7eead3"
 
 
 def require(condition, message):
@@ -33,31 +33,74 @@ def checked_file(path, expected):
         require(sha256(stream) == expected, f"Digest mismatch for {path}")
 
 
-def check_project(report):
-    for line in (HERE / "SHA256SUMS").read_text().splitlines():
-        expected, name = line.split("  ", 1)
-        checked_file(ROOT / name, expected)
-    checked_file(SNAPSHOT, report["source_sha256"])
-    files = {}
-    for line in (PROJECT / "SHA256SUMS").read_text().splitlines():
-        expected, name = line.split("  ", 1)
+def port(name, text):
+    """The only allowed edits to the 215 Lean sources in the archived project."""
+    if name.startswith("Isoperimetric/"):
+        text = "/- Modified on 26 December 2026 to use Lean modules and public imports. -/\n" + text
+    pos = list(re.finditer(r"^import [^\n]+\n", text, re.M))[-1].end()
+    header = "module\n\n" + re.sub(r"^import ", "public import ", text[:pos], flags=re.M)
+    if name == "SteinerScalar/Line.lean":
+        header += "public import Mathlib.Analysis.SpecialFunctions.Sqrt\n"
+    if name == "scripts/Counts.lean":
+        header += "public meta import SteinerScalar\n"
+    body = text[pos:]
+    if not body.strip():
+        return header
+    if name == "SteinerVolume/Frame.lean":
+        body = body.replace("private def baseFrame", "def baseFrame").replace("private def axis", "def axis")
+    if name == "SteinerTriangle/Flat.lean":
+        orig = "  exact Measure.addHaar_affineSubspace volume L hn"
+        body = body.replace(orig, """  let : (volume : Measure Pt).IsAddHaarMeasure := by
+    rw [Measure.volume_eq_prod]
+    infer_instance
+""" + orig, 1)
+    expose = re.search(r"^(?:noncomputable |protected )?(?:def|abbrev|instance|structure|inductive) ", body, re.M)
+    visibility = "@[expose] public section" if expose else "public section"
+    return header + "\n" + visibility + "\n\n" + body.lstrip("\n")
+
+
+def verify_manifest(directory):
+    files = set()
+    for line in (directory / "SHA256SUMS").read_text().splitlines():
+        digest, name = line.split("  ", 1)
+        path = (ROOT if directory == HERE else directory) / name
         require(name not in files, f"Duplicate entry {name}")
-        files[name] = expected
-    require(len(files) == report["files_rechecked"] == 251, "Unexpected manifest size")
+        checked_file(path, digest)
+        files.add(name)
+    return files
+
+
+def check_project(report):
+    verify_manifest(HERE)
+    files = verify_manifest(PROJECT)
+    require(report["source_sha256"] == V1_DIGEST and report["files_rechecked"] == 251,
+            "Incorrect v1.0.0 reference record")
+    checked_file(SNAPSHOT, V1_DIGEST)
     with zipfile.ZipFile(SNAPSHOT) as archive:
-        wanted = {SNAPSHOT.stem + "/" + name for name in [*files, "SHA256SUMS"]}
-        require(len(archive.namelist()) == len(wanted) and set(archive.namelist()) == wanted,
-                "Archive member list differs from the manifest")
-        for name in [*files, "SHA256SUMS"]:
-            path = PROJECT / name
-            if name in files:
-                checked_file(path, files[name])
-            require(path.read_bytes() == archive.read(SNAPSHOT.stem + "/" + name),
-                    f"Checkout differs from the archived file {name}")
+        prefix = SNAPSHOT.stem + "/"
+        old = {p[len(prefix):] for p in archive.namelist() if p.startswith(prefix) and p.endswith(".lean")}
+        require(len(old) == 215, "Wrong number of v1.0.0 Lean files")
+        for name in sorted(old):
+            expected = port(name, archive.read(prefix + name).decode())
+            require((PROJECT / name).read_bytes() == expected.encode(), f"Unexpected source edit in {name}")
+        for name in ("lean-toolchain", "lake-manifest.json"):
+            require((PROJECT / name).read_bytes() == archive.read(prefix + name), f"Changed pin in {name}")
     actual = {p.relative_to(PROJECT).as_posix() for p in PROJECT.rglob("*.lean")
               if ".lake" not in p.relative_to(PROJECT).parts}
-    require(actual == {n for n in files if n.endswith(".lean")}, "Unexpected Lean file list")
-    print(f"Source matches the reviewed archive. {len(files)} files, {len(actual)} Lean files.")
+    require(actual == old | {"Challenge.lean", "Solution.lean"} == {n for n in files if n.endswith(".lean")},
+            "Unexpected Lean file list")
+    print("Port matches all 215 original Lean sources under the documented edits. Two comparison files added.")
+    cfg = json.loads((PROJECT / "comparator.json").read_text())
+    names = ["SteinerPalomar.fixed_area", "SteinerPalomar.sharp", "SteinerPalomar.fixed_volume"]
+    require(cfg["theorem_names"] == names and not cfg["definition_names"] and
+            cfg["challenge_module"] == "Challenge" and cfg["solution_module"] == "Solution" and
+            set(cfg["permitted_axioms"]) == {"propext", "Classical.choice", "Quot.sound"}, "Comparator config")
+    a, b = [(PROJECT / f"{module}.lean").read_text() for module in ("Challenge", "Solution")]
+    signatures = lambda text: re.findall(r"^theorem .*? := by$", text, flags=re.M | re.S)
+    require(signatures(a) == signatures(b) and len(signatures(a)) == 3, "Signature text mismatch")
+    require(a.count("  sorry") == 3 and "sorry" not in b and "import Challenge" not in b,
+            "Unexpected placeholder or import")
+    print("The three declaration headers agree as text. Only a Lean replay checks elaboration and proofs.")
 
 
 def check_record(record):
@@ -84,7 +127,7 @@ def check_record(record):
                 f"Checked {count} declarations with no errors" in text, f"{key} count mismatch")
         require(result["roots"] and all("theorem " + name + " " in text and name in cfg["pp_declars"]
                                         for name in result["roots"]), f"{key} root mismatch")
-        print(f"{key} record agrees with the checker output for {count:,} declarations.")
+        print(f"{key} v1.0.0 record agrees with the checker output for {count:,} declarations.")
 
 
 def check_exports(folder, results):
@@ -100,7 +143,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--rebuild", action="store_true", help="Run the full Linux rebuild and proof checks")
-    group.add_argument("--exports", type=Path, help="Check uncompressed exports from this directory")
+    group.add_argument("--exports", type=Path, help="Check v1.0.0 exports from this directory")
     args = parser.parse_args()
     record = json.loads((HERE / "verified.json").read_text())
     check_project(record["report"])
@@ -108,12 +151,11 @@ def main():
     if args.exports:
         check_exports(args.exports, record["report"]["exports"])
     sys.stdout.flush()
+    subprocess.run([sys.executable, "Review/check_geometry.py"], cwd=PROJECT, check=True)
     if args.rebuild:
-        subprocess.run([sys.executable, str(RUNNER)], cwd=ROOT, check=True)
+        subprocess.run(["bash", "Review/replay.sh"], cwd=PROJECT, check=True)
     else:
-        with tempfile.TemporaryDirectory() as tmp:
-            subprocess.run([sys.executable, str(RUNNER), "--preflight"], cwd=tmp, check=True)
-        print("Offline checks passed. Use --rebuild to run Lean and Nanoda.")
+        print("Offline audit passed. No Lean execution. Use --rebuild for the migrated project.")
 
 
 if __name__ == "__main__":

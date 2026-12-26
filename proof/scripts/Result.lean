@@ -1,4 +1,8 @@
-import SteinerRigid
+module
+
+public import SteinerRigid
+
+public section
 
 example : Steiner.Target := SteinerRigid.steiner
 #print axioms SteinerRigid.steiner

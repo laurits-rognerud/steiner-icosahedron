@@ -1,4 +1,8 @@
-import SteinerSection.Envelope
+module
+
+public import SteinerSection.Envelope
+
+@[expose] public section
 
 open Set Filter MeasureTheory SteinerVolume
 open scoped Topology InnerProductSpace Pointwise Classical

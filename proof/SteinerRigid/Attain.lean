@@ -1,4 +1,8 @@
-import SteinerRigid.Target
+module
+
+public import SteinerRigid.Target
+
+@[expose] public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerSection SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

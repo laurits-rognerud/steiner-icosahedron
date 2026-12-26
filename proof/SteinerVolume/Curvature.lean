@@ -1,4 +1,8 @@
-import SteinerVolume.Minkowski
+module
+
+public import SteinerVolume.Minkowski
+
+public section
 
 open Set Filter MeasureTheory
 open scoped Topology InnerProductSpace

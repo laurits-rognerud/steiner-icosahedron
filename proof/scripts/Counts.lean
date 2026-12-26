@@ -1,4 +1,9 @@
-import SteinerScalar
+module
+
+public import SteinerScalar
+public meta import SteinerScalar
+
+@[expose] public section
 
 open SteinerScalar
 

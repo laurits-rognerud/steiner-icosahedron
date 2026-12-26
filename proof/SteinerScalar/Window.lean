@@ -1,7 +1,11 @@
-import SteinerScalar.Clip
-import SteinerScalar.TriLow
-import SteinerScalar.TriMid
-import SteinerScalar.TriHigh
+module
+
+public import SteinerScalar.Clip
+public import SteinerScalar.TriLow
+public import SteinerScalar.TriMid
+public import SteinerScalar.TriHigh
+
+@[expose] public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerSection SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

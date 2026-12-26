@@ -1,4 +1,8 @@
-import SteinerPilot.Base
+module
+
+public import SteinerPilot.Base
+
+public section
 
 open Set Filter MeasureTheory
 open scoped Topology

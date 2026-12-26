@@ -1,5 +1,9 @@
-import SteinerCount.FaceScale
-import SteinerCount.Certificate
+module
+
+public import SteinerCount.FaceScale
+public import SteinerCount.Certificate
+
+@[expose] public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerSection SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

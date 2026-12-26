@@ -1,5 +1,9 @@
-import SteinerSpread.Faces
-import Steiner.Close
+module
+
+public import SteinerSpread.Faces
+public import Steiner.Close
+
+@[expose] public section
 
 open Set Filter MeasureTheory SteinerVolume
 open scoped Topology InnerProductSpace Classical

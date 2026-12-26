@@ -1,5 +1,9 @@
-import SteinerPilot.Bounds
-import SteinerPilot.Continuity
+module
+
+public import SteinerPilot.Bounds
+public import SteinerPilot.Continuity
+
+public section
 
 open Set Filter MeasureTheory
 open scoped Topology

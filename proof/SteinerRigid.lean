@@ -1,2 +1,4 @@
-import SteinerScalar
-import SteinerRigid.Minimum
+module
+
+public import SteinerScalar
+public import SteinerRigid.Minimum

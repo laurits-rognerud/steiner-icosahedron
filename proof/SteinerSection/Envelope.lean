@@ -1,4 +1,8 @@
-import SteinerSection.Recovery
+module
+
+public import SteinerSection.Recovery
+
+public section
 
 open Set Filter MeasureTheory SteinerVolume
 open scoped Topology InnerProductSpace Pointwise Classical

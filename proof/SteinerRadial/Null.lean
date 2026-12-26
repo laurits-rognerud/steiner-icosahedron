@@ -1,4 +1,8 @@
-import SteinerRadial.Deficit
+module
+
+public import SteinerRadial.Deficit
+
+@[expose] public section
 
 open Set Filter MeasureTheory SteinerVolume
 open scoped Topology InnerProductSpace Pointwise Classical

@@ -1,4 +1,8 @@
-import SteinerScalar.Polynomial
+module
+
+public import SteinerScalar.Polynomial
+
+@[expose] public section
 
 noncomputable section
 namespace SteinerScalar

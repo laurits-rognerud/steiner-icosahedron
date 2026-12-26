@@ -1,4 +1,8 @@
-import SteinerSpread.Spread
+module
+
+public import SteinerSpread.Spread
+
+public section
 
 open Set Filter MeasureTheory SteinerVolume
 open scoped Topology InnerProductSpace Classical

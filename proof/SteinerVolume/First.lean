@@ -1,5 +1,9 @@
-import SteinerVolume.Sections
-import Mathlib.Analysis.Calculus.Deriv.Comp
+module
+
+public import SteinerVolume.Sections
+public import Mathlib.Analysis.Calculus.Deriv.Comp
+
+public section
 
 open Set Filter MeasureTheory
 open scoped Topology InnerProductSpace

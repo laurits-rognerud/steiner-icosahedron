@@ -1,5 +1,9 @@
-import Steiner.Constants
-import Mathlib.Data.Fintype.Sum
+module
+
+public import Steiner.Constants
+public import Mathlib.Data.Fintype.Sum
+
+@[expose] public section
 
 open Finset Steiner
 open scoped Classical

@@ -1,4 +1,8 @@
-import Steiner.Constants
+module
+
+public import Steiner.Constants
+
+public section
 
 namespace Steiner
 

@@ -1,4 +1,8 @@
-import SteinerVolume.Comparison
+module
+
+public import SteinerVolume.Comparison
+
+@[expose] public section
 
 open Set MeasureTheory
 noncomputable section

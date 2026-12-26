@@ -1,7 +1,11 @@
-import SteinerRadial.Cover
-import SteinerRadial.Fubini
-import SteinerSpread.Union
-import Steiner.Constants
+module
+
+public import SteinerRadial.Cover
+public import SteinerRadial.Fubini
+public import SteinerSpread.Union
+public import Steiner.Constants
+
+@[expose] public section
 
 open Set Filter MeasureTheory SteinerVolume
 open scoped Topology InnerProductSpace Pointwise Classical

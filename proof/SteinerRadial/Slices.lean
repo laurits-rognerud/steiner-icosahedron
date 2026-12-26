@@ -1,5 +1,9 @@
-import SteinerRadial.RaySet
-import SteinerRadial.Vertical
+module
+
+public import SteinerRadial.RaySet
+public import SteinerRadial.Vertical
+
+@[expose] public section
 
 open Set Filter MeasureTheory SteinerVolume
 open scoped Topology InnerProductSpace Pointwise Classical

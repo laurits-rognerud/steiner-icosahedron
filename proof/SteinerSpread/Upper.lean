@@ -1,5 +1,9 @@
-import SteinerSection.Base
-import Steiner.Constants
+module
+
+public import SteinerSection.Base
+public import Steiner.Constants
+
+@[expose] public section
 
 open Set Filter MeasureTheory SteinerVolume
 open scoped Topology InnerProductSpace Classical

@@ -1,7 +1,6 @@
 name = "steinerscalar"
 version = "0.1.0"
-allowNonModules = true
-defaultTargets = ["SteinerRigid"]
+defaultTargets = ["SteinerRigid", "HistoricAnswer", "Solution"]
 
 [[require]]
 name = "mathlib"
@@ -40,3 +39,23 @@ name = "SteinerScalar"
 
 [[lean_lib]]
 name = "SteinerRigid"
+
+[[lean_lib]]
+name = "HistoricQuestion"
+roots = ["HistoricQuestion"]
+
+[[lean_lib]]
+name = "HistoricAnswer"
+roots = ["HistoricAnswer"]
+
+[[lean_lib]]
+name = "SteinerScopeAudit"
+roots = ["SteinerScopeAudit"]
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]

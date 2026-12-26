@@ -1,0 +1,23 @@
+{
+  "use_stdin": true,
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "unpermitted_axiom_hard_error": true,
+  "nat_extension": true,
+  "string_extension": true,
+  "pp_declars": [
+    "SteinerPalomar.fixed_area",
+    "SteinerPalomar.sharp",
+    "SteinerPalomar.fixed_volume"
+  ],
+  "pp_to_stdout": true,
+  "pp_options": {
+    "proofs": false,
+    "indent": 2,
+    "width": 108
+  },
+  "print_success_message": true
+}

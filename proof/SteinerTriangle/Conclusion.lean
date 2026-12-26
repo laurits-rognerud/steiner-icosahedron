@@ -1,4 +1,8 @@
-import SteinerTriangle.Ratio
+module
+
+public import SteinerTriangle.Ratio
+
+public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerPilot SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

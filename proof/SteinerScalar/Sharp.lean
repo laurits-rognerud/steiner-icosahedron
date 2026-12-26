@@ -1,4 +1,8 @@
-import SteinerScalar.Central
+module
+
+public import SteinerScalar.Central
+
+public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerSection SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

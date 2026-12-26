@@ -1,4 +1,8 @@
-import SteinerTriangle.Tangent
+module
+
+public import SteinerTriangle.Tangent
+
+@[expose] public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerPilot SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

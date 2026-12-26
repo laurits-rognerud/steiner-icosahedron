@@ -1,4 +1,8 @@
-import SteinerCount.Slice
+module
+
+public import SteinerCount.Slice
+
+public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerSection SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

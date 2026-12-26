@@ -1,5 +1,9 @@
-import SteinerCount.AllFacets
-import SteinerCount.ChartArea
+module
+
+public import SteinerCount.AllFacets
+public import SteinerCount.ChartArea
+
+public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerSection SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

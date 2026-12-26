@@ -1,5 +1,9 @@
-import SteinerRadial.Continuity
-import SteinerRadial.Rescale
+module
+
+public import SteinerRadial.Continuity
+public import SteinerRadial.Rescale
+
+public section
 
 open Set Filter MeasureTheory SteinerVolume
 open scoped Topology InnerProductSpace Pointwise Classical

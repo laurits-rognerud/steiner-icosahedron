@@ -1,6 +1,10 @@
-import SteinerCount.Spectrum
-import SteinerCount.ChartArea
-import SteinerCount.Polar
+module
+
+public import SteinerCount.Spectrum
+public import SteinerCount.ChartArea
+public import SteinerCount.Polar
+
+@[expose] public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerSection SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

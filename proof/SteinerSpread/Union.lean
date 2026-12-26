@@ -1,5 +1,9 @@
-import SteinerSpread.Cap
-import SteinerVolume.Body
+module
+
+public import SteinerSpread.Cap
+public import SteinerVolume.Body
+
+public section
 
 open Set Filter MeasureTheory SteinerVolume
 open scoped Topology InnerProductSpace Classical

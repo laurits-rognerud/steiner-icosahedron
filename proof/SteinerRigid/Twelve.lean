@@ -1,4 +1,8 @@
-import SteinerRigid.Moves
+module
+
+public import SteinerRigid.Moves
+
+@[expose] public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerSection SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

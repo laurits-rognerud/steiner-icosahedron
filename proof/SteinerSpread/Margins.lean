@@ -1,5 +1,9 @@
-import SteinerSpread.Loss
-import SteinerSpread.Upper
+module
+
+public import SteinerSpread.Loss
+public import SteinerSpread.Upper
+
+@[expose] public section
 
 open Set Filter MeasureTheory SteinerVolume
 open scoped Topology InnerProductSpace Classical

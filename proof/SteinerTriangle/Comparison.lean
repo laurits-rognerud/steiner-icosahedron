@@ -1,4 +1,8 @@
-import SteinerTriangle.Facet
+module
+
+public import SteinerTriangle.Facet
+
+public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerPilot SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

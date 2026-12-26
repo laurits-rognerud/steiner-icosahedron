@@ -1,0 +1,126 @@
+version: "v0.4"
+project:
+  name: "The sharp isoperimetric inequality for convex polyhedra with at most twelve vertices"
+  description: >-
+    At every prescribed positive surface area, a regular icosahedron is the unique
+    volume maximizer up to Euclidean isometry among compact convex sets in three
+    dimensions with at most twelve extreme points. Surface area is normalized
+    two-dimensional Euclidean Hausdorff measure of the boundary. For the hull of
+    at most twelve points of positive volume V and area S, the proof gives
+    S³ ≥ 1080√3 V² / (7 + 3√5) with the full equality characterization.
+    A regular minimizer of surface area exists for every positive volume and is
+    unique up to isometry. The comparison includes Steiner's icosahedral type.
+    The proof and formalization were AI-generated under human direction.
+  authors:
+    - "Laurits Nitter Rognerud"
+  responsible_maintainers:
+    - "Laurits Nitter Rognerud"
+  license: "Apache-2.0"
+classification:
+  arxiv: ["math.MG"]
+  msc2020: ["52B60", "52A40", "52B10"]
+sources:
+  - title: "Steiner’s icosahedral conjecture in Lean, v1.0.0"
+    type: formalization
+    relationship: adapts
+    id: "https://github.com/laurits-rognerud/steiner-icosahedron/tree/fd6166d2931d87e69f49f0ce88aebd073303a3ff"
+    location: "proof/SteinerScopeAudit.lean, proof/SteinerRigid and their dependencies"
+    note: >-
+      Same development and mathematical claims, migrated to the Lean module
+      system with three separately stated Mathlib-only comparison targets.
+      The original release predates this submission.
+  - title: "Ueber Maximum und Minimum bei den Figuren in der Ebene, auf der Kugelfläche und im Raume überhaupt, Zweite Abhandlung"
+    authors: ["Jacob Steiner"]
+    type: article
+    relationship: background
+    id: "https://doi.org/10.3931/e-rara-76811"
+    location: "Gesammelte Werke, vol. II, §31(1), p. 272 and §64 II, p. 295"
+    note: "The fixed-type icosahedron question motivates the fixed-area result."
+  - title: "Extremum Properties of the Regular Polyhedra"
+    authors: ["L. Fejes Tóth"]
+    type: article
+    relationship: background
+    id: "https://doi.org/10.4153/CJM-1950-003-x"
+    location: "Canadian Journal of Mathematics 2 (1950), 22–31, especially pp. 22–23"
+    note: "Distinguishes a restriction on the vertices from a restriction on the number of faces."
+related_formalizations:
+  - id: "https://github.com/laurits-rognerud/steiner-icosahedron/tree/fd6166d2931d87e69f49f0ce88aebd073303a3ff"
+    relationship: builds-on
+    note: "The substantive development is included here in full."
+  - id: "https://github.com/hojonathanho/isoperimetric/tree/29768f8beeaf17295cdf3853d37da35d7e2b0a5f"
+    relationship: adapts
+    note: "Three files supporting Brunn–Minkowski are included under their original Apache-2.0 licence. See THIRD_PARTY.md."
+status:
+  scope: >-
+    Three comparison targets cover the fixed-area and fixed-volume extremal
+    problems and the sharp inequality with rigidity. Equality permits reflections.
+    The fixed-area theorem includes degenerate compact convex competitors if
+    their boundary measure equals the prescribed positive area. The finite-hull
+    inequality assumes positive volume. The model is given by explicit coordinates.
+    Interpretation of Steiner's text and identification of the model by name are
+    external. No result for arbitrary twenty-facet bodies or for the dodecahedron
+    is claimed. The underlying proof also has a facet-count refinement outside
+    the comparison targets. The three deliberate Challenge placeholders are
+    excluded from the proof counts.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: agent
+      models: ["OpenAI GPT-6.3 Astra", "Anthropic Claude Opus 5.6", "Google Gemini (Neon)"]
+      framework: "ChatGPT/Codex and separate model sessions"
+      tool_setup: >-
+        OpenAI GPT-6.3 Astra developed the mathematical proof, Lean formalization
+        and scalar certificates. OpenAI agents ran checks and migrated the
+        project to Lean modules. Claude contributed to mathematical exploration
+        and replayed the earlier exported proof. Gemini reviewed the formal
+        statements and definitions. Tools included Lean, Mathlib, exact
+        arithmetic scripts and separate proof checkers.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "Hosted AI tools, Linux build environments and Google Cloud Build for the original release"
+      prompting_notes: >-
+        The human director chose the problem, coordinated agents, requested
+        a formal proof and adversarial checks against the original statement,
+        and directed verification and release decisions.
+  spend_usd: "not tracked"
+  notes: >-
+    Laurits Nitter Rognerud (@laurits-rognerud) is the human director and
+    responsible maintainer. AI systems generated the proof and Lean formalization.
+    The human role does not imply manual authorship of the proofs or expert review.
+fidelity:
+  divergences: >-
+    The three claims are direct applications of the v1.0.0 development after
+    migration. The fixed-area theorem broadens Steiner's icosahedral type to
+    compact convex sets with at most twelve extreme points. The comparison uses
+    a vertex restriction, with no fixed face-incidence pattern.
+review:
+  status: agent-reviewed
+  reviewers: ["OpenAI agents", "Anthropic Claude Opus 5.6", "Google Gemini (Neon)"]
+  notes: >-
+    AI systems examined the geometry, statement and possible gaps. The recorded
+    Google Cloud rebuild applies only to the earlier v1.0.0 project. The new local
+    checks are documented separately. No human peer review is claimed.
+alignment:
+  namespace: SteinerPalomar
+  statements:
+    - source: "v1.0.0, SteinerScope.original"
+      lean: SteinerPalomar.fixed_area
+      module: Solution
+      status: proved
+      note: "Positive area, existence of a model, exact maximizing volume and uniqueness up to isometry."
+    - source: "v1.0.0, SteinerBoundary.sharp"
+      lean: SteinerPalomar.sharp
+      module: Solution
+      status: proved
+      note: "Positive-volume finite hulls, finite boundary measure, sharp inequality and equality case."
+    - source: "v1.0.0, SteinerBoundary.minimum"
+      lean: SteinerPalomar.fixed_volume
+      module: Solution
+      status: proved
+      note: "Existence and uniqueness of the minimizer at every positive volume."
+acknowledgements: >-
+  Lean, Mathlib and the independent checker developers. Jonathan Ho's formalization
+  supplies the Brunn–Minkowski dependency. See THIRD_PARTY.md for revisions.

@@ -1,4 +1,8 @@
-import SteinerPilot.Variation
+module
+
+public import SteinerPilot.Variation
+
+@[expose] public section
 
 open Set Filter MeasureTheory
 open scoped Topology

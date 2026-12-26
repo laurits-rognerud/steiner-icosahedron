@@ -1,6 +1,10 @@
-import Steiner.Reduction
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Tactic.GCongr
+module
+
+public import Steiner.Reduction
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Tactic.GCongr
+
+@[expose] public section
 
 /-! Strict numerical comparisons used in the argument. Exact rational bounds only. -/
 namespace Steiner

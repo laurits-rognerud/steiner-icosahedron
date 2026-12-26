@@ -1,5 +1,9 @@
-import SteinerCount.Support
-import SteinerCount.Incidence
+module
+
+public import SteinerCount.Support
+public import SteinerCount.Incidence
+
+@[expose] public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerSection SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

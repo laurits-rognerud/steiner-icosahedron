@@ -1,3 +1,5 @@
-import SteinerSection
-import Steiner.Target
-import SteinerSpread.Bridge
+module
+
+public import SteinerSection
+public import Steiner.Target
+public import SteinerSpread.Bridge

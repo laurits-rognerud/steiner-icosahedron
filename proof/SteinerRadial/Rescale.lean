@@ -1,4 +1,8 @@
-import SteinerRadial.FullCap
+module
+
+public import SteinerRadial.FullCap
+
+@[expose] public section
 
 open Set Filter MeasureTheory SteinerVolume
 open scoped Topology InnerProductSpace Pointwise Classical

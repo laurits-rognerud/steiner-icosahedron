@@ -1,4 +1,8 @@
-import SteinerPilot.Chart
+module
+
+public import SteinerPilot.Chart
+
+@[expose] public section
 
 open Set Filter MeasureTheory
 open scoped Topology

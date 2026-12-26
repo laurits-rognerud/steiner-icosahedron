@@ -1,5 +1,9 @@
-import SteinerScalar.Certified
-import SteinerScalar.Cubic
+module
+
+public import SteinerScalar.Certified
+public import SteinerScalar.Cubic
+
+@[expose] public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerSection SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

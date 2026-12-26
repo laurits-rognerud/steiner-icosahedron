@@ -1,4 +1,8 @@
-import SteinerRadial.Threshold
+module
+
+public import SteinerRadial.Threshold
+
+@[expose] public section
 
 open Set Filter MeasureTheory SteinerVolume
 open scoped Topology InnerProductSpace Pointwise Classical

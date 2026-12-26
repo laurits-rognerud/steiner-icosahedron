@@ -1,4 +1,8 @@
-import SteinerScalar.Enclosure
+module
+
+public import SteinerScalar.Enclosure
+
+@[expose] public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerSection SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

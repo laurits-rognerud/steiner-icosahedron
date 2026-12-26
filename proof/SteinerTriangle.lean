@@ -1,2 +1,4 @@
-import SteinerRadial
-import SteinerTriangle.Normalized
+module
+
+public import SteinerRadial
+public import SteinerTriangle.Normalized

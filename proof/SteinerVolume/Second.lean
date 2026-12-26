@@ -1,5 +1,9 @@
-import SteinerVolume.First
-import SteinerVolume.Edges
+module
+
+public import SteinerVolume.First
+public import SteinerVolume.Edges
+
+@[expose] public section
 
 open Set Filter MeasureTheory
 open scoped Topology InnerProductSpace

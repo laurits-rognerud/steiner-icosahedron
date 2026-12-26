@@ -1,4 +1,8 @@
-import SteinerSpread.Margins
+module
+
+public import SteinerSpread.Margins
+
+public section
 
 open Set Filter MeasureTheory SteinerVolume
 open scoped Topology InnerProductSpace Classical

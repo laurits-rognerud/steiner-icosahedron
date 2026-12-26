@@ -1,4 +1,8 @@
-import SteinerRadial.Reduction
+module
+
+public import SteinerRadial.Reduction
+
+public section
 
 open Set Filter MeasureTheory SteinerVolume
 open scoped Topology InnerProductSpace Pointwise Classical

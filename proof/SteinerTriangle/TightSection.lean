@@ -1,5 +1,9 @@
-import SteinerTriangle.NoLoss
-import SteinerTriangle.Reduction
+module
+
+public import SteinerTriangle.NoLoss
+public import SteinerTriangle.Reduction
+
+public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerPilot SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

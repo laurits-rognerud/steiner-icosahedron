@@ -1,5 +1,9 @@
-import SteinerCount.ModelSlice
-import SteinerCount.CircleModel
+module
+
+public import SteinerCount.ModelSlice
+public import SteinerCount.CircleModel
+
+public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerSection SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

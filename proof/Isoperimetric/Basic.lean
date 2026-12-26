@@ -1,4 +1,9 @@
-import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+module
+
+/- Modified on 26 December 2026 to use Lean modules and public imports. -/
+public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+
+public section
 
 lemma biSup_add_biSup
     {ι κ : Sort*}

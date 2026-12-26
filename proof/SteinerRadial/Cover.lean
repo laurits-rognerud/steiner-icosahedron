@@ -1,5 +1,9 @@
-import SteinerRadial.Geometry
-import SteinerVolume.Body
+module
+
+public import SteinerRadial.Geometry
+public import SteinerVolume.Body
+
+public section
 
 open Set Filter MeasureTheory SteinerVolume
 open scoped Topology InnerProductSpace Pointwise Classical

@@ -1,4 +1,8 @@
-import SteinerTriangle.Shape
+module
+
+public import SteinerTriangle.Shape
+
+public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerPilot SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical
@@ -21,6 +25,9 @@ theorem level_zero (a b c : ℝ) (hne : ∃ x y : ℝ, a*x+b*y ≠ c) :
     change (x,y) ∈ L
     rw [he]
     exact AffineSubspace.mem_top _ _ _
+  let : (volume : Measure Pt).IsAddHaarMeasure := by
+    rw [Measure.volume_eq_prod]
+    infer_instance
   exact Measure.addHaar_affineSubspace volume L hn
 
 theorem collinear_zero {a b c : ℝ} {A B C : Pt} (hne : ∃ x y : ℝ, a*x+b*y ≠ c)

@@ -1,7 +1,11 @@
-import Mathlib.Analysis.Convex.KreinMilman
-import Mathlib.Geometry.Euclidean.Volume.Measure
-import Mathlib.Analysis.Convex.Measure
-import Mathlib.Data.Set.Card
+module
+
+public import Mathlib.Analysis.Convex.KreinMilman
+public import Mathlib.Geometry.Euclidean.Volume.Measure
+public import Mathlib.Analysis.Convex.Measure
+public import Mathlib.Data.Set.Card
+
+@[expose] public section
 
 /-!
 This specification imports Mathlib alone. The number of actual vertices is

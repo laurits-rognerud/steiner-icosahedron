@@ -1,4 +1,8 @@
-import SteinerSpread.Padding
+module
+
+public import SteinerSpread.Padding
+
+@[expose] public section
 
 open Finset Steiner
 open scoped Classical

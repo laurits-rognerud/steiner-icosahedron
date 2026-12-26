@@ -1,8 +1,12 @@
-import SteinerVolume.Second
-import Isoperimetric.BrunnMinkowski
-import Mathlib.Analysis.Calculus.Deriv.Slope
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.Calculus.Deriv.Pow
+module
+
+public import SteinerVolume.Second
+public import Isoperimetric.BrunnMinkowski
+public import Mathlib.Analysis.Calculus.Deriv.Slope
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+
+@[expose] public section
 
 open Set Filter MeasureTheory
 open scoped Topology InnerProductSpace

@@ -1,4 +1,8 @@
-import SteinerCount
+module
+
+public import SteinerCount
+
+@[expose] public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerSection SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

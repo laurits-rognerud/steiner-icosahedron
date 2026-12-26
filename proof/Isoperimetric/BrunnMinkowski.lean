@@ -1,5 +1,10 @@
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import Isoperimetric.PrekopaLeindler
+module
+
+/- Modified on 26 December 2026 to use Lean modules and public imports. -/
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import Isoperimetric.PrekopaLeindler
+
+public section
 
 open MeasureTheory Set
 open scoped Pointwise

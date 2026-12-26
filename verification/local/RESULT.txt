@@ -1,0 +1,90 @@
+Steiner module migration, local verification before publication
+Local run on 26 December 2026
+
+Status
+The 217-file Lean project builds. The statement comparison and proof replays
+below passed separately. The combined sandboxed Comparator invocation failed
+to start its kernel processes. This run predates the Apache-2.0 licence and the GitHub preflight.
+Only the local execution is recorded here.
+
+Inputs
+The original release tag v1.0.0 points to fd6166d2931d87e69f49f0ce88aebd073303a3ff.
+The original archive SHA-256 is
+94767fd3bbe5353d92010e720d16e46c0a6976145eeeef779e64b46d3e7eead3.
+The port covers 215 existing Lean files and adds Challenge and Solution.
+The source audit is ../check.py, run from the checkout root as
+python3 verification/check.py
+Its transformations are explicit in the port function.
+
+Lean 4.35.0 Linux x86_64, eb6cafb7290e8bd5f2937522d8d804f58f02bafc
+Official Linux toolchain archive SHA-256
+7289597a44543246c9227b8cae501767e095ce17f6d448b95fc4a8dc97268f6d
+Mathlib 4.35.0, 56a005855ea17e0b0958f73ec801ae140b0a1679
+PalomarSubmission tooling, e6254aed82dfc3bace3b4a7109c2c29a1cca56e8
+
+The local run used path overrides to unpacked sources at the revisions in
+lake-manifest.json and cached dependencies. No prebuilt Steiner objects were
+taken from v1.0.0. The migrated sources were built incrementally during the
+port. No override or build cache is included in the repository.
+
+Build and source checks
+lake build                                           passed, 3114 jobs reported
+lake build Challenge                                 passed, 3 expected warnings
+python3 scripts/check.py                             passed, 908 declarations
+lake env lean scripts/Result.lean                    passed
+lake env lean scripts/Interface.lean                 passed
+lake env lean scripts/Counts.lean                    passed, 38 and 161
+lake env leanchecker --verbose HistoricQuestion SteinerScopeAudit HistoricAnswer Solution
+                                                     passed
+The three SteinerPalomar declarations each use propext, Classical.choice
+and Quot.sound only. See roots.txt and axiom-audit.txt.
+PalomarSubmission inspect_lean_sources checked 217 Lean files, zero issues.
+Its load_comparator_config accepted the configuration. The draft metadata
+parsed under schema v0.4. The published metadata supersedes that draft.
+
+Exports
+targets.txt contains the ordered 36 roots produced by the pinned tool's
+primitive_targets and comparator_export_targets functions. These include
+the three theorems and the primitive declarations used by Comparator.
+A first export listing only the three theorems omitted String.mk from the
+challenge. The final check used the full list for both exports.
+
+To reconstruct the inputs from the proof directory in Bash, use
+mapfile -t targets < ../verification/local/targets.txt
+lake env leanexport Challenge -- "${targets[@]}" > Challenge.export
+lake env leanexport Solution -- "${targets[@]}" > Solution.export
+
+SHA-256 of the exact files used here
+a3d4bf7cde18a2bba3970962f4f5736821bd9bbc94ee902cad138f053327b493  Challenge.export
+5c6388c065950c9ec9993e84c8275881bc04e612616f308bfca624bfd109ac13  Solution.export
+
+Local execution
+lake comparator --config comparator.json --challenge-from-export=Challenge.export --solution-from-export=Solution.export
+The combined command returned 1. Bubblewrap could not create a NETLINK_ROUTE
+socket in this environment. Both kernel subprocesses failed at sandbox setup.
+The exact output is in comparator-full.txt. The following tests separately
+used the same input bytes, with the same three permitted axioms.
+
+The comparison driver uses Lean 4.35.0's Lake.Check.compareAt and
+Lake.Check.checkAxioms with the three named theorems, the three axioms, no
+definition holes and the 26 primitive targets. Both calls passed.
+See compare-compiled.txt. For a negative control only, the coefficient 1080
+in the sharp theorem of a separate Challenge copy was replaced by 1081.
+The rebuilt negative control was rejected at SteinerPalomar.sharp.
+See negative-check.txt. No change to either saved module was made.
+
+LEAN_NUM_THREADS=1 lake env leanchecker --from-export Solution.export
+Accepted. See leanchecker-full.txt.
+LEAN_NUM_THREADS=1 lake env leanchecker-paranoid --from-export Solution.export
+Accepted. See strict-full.txt.
+lake env nanoda_bin Review/palomar-nanoda.json < Solution.export
+Accepted. Nanoda reported 55,094 declarations. See nanoda-full.txt.
+con-ron --jobs=3 --verified Solution.export
+Accepted. The checker reported 53,048 declarations. See con-ron-full.txt.
+The counts are the respective checkers' own figures for the same file.
+con-ron came from Lean 4.37.0-rc2 and matched the PalomarSubmission pin
+for Lean 4.35.0. Its SHA-256 is
+ef7244959fe53aa85dfab5ce08ae0d53c3830f24258871620c8c10957287d5de.
+
+These are local runs of several checker implementations. They do not
+establish priority, historical interpretation or human review.

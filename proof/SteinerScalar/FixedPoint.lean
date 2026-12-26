@@ -1,4 +1,8 @@
-import SteinerScalar.Mesh
+module
+
+public import SteinerScalar.Mesh
+
+public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerSection SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

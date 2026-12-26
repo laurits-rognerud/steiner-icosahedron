@@ -1,5 +1,9 @@
-import SteinerVolume.Homothety
-import SteinerVolume.Curvature
+module
+
+public import SteinerVolume.Homothety
+public import SteinerVolume.Curvature
+
+@[expose] public section
 
 open Set Filter MeasureTheory
 open scoped Topology InnerProductSpace

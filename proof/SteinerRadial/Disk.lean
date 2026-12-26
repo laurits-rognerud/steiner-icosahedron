@@ -1,4 +1,8 @@
-import SteinerRadial.Weight
+module
+
+public import SteinerRadial.Weight
+
+@[expose] public section
 
 open Set Filter MeasureTheory SteinerVolume
 open scoped Topology InnerProductSpace Pointwise Classical

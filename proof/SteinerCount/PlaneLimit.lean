@@ -1,4 +1,8 @@
-import SteinerTriangle
+module
+
+public import SteinerTriangle
+
+@[expose] public section
 
 open Set Filter MeasureTheory SteinerVolume SteinerSection SteinerRadial
 open scoped Topology InnerProductSpace Pointwise Classical

@@ -4,6 +4,10 @@
 
 The proof and Lean formalization are AI-generated and human-directed. The work is unrefereed.
 
+**Prior work.** As of 26 December 2026, the author knows of no earlier proof of the twelve-vertex inequality. [L. Fejes Tóth (1950), p. 23](https://doi.org/10.4153/CJM-1950-003-x) proposed a general vertex bound and singled out the twelve-vertex case. [Oleg Musin’s survey, §5.1, p. 7](https://arxiv.org/pdf/1604.02776v6#page=7) listed Steiner’s fixed-type icosahedral problem as open in 2017. [Dániel Bezdek (2007)](https://doi.org/10.55016/ojs/cdm.v2i1.61917) proved optimality among generalized deltahedra, whose faces must admit edge-to-edge tilings by congruent equilateral triangles. The theorem here imposes no such condition.
+
+**Contributions.** Laurits Nitter Rognerud directed the project and is responsible for the release. OpenAI GPT-6.3 Astra developed the proof and Lean formalization, generated the scalar certificates and ran verification checks. Anthropic Claude Opus 5.6 contributed to the mathematical investigation and checked the exported proof. Google Gemini (Neon) reviewed the formal statements, including the definitions of surface area and equality. These model reviews do not constitute human peer review.
+
 [Four-page proof guide](docs/Steiner-Twelve-Guide.pdf) · [Historical scope](docs/history.md) · [Reproduction commands](#reproduce-the-checks) · [Verification record](verification/Steiner-Rebuild-Check.txt) · [Proof export](https://github.com/laurits-rognerud/steiner-icosahedron/releases/tag/v1.0.0)
 
 For a full-dimensional convex hull of at most twelve points, let $S$ denote boundary area and $V$ volume. Then
@@ -14,7 +18,46 @@ $$
 
 Equality holds exactly for regular icosahedra. The [fixed-volume theorem](proof/SteinerRigid/Minimum.lean#L46) gives the equivalent minimum-area result. Every convex polyhedron of icosahedral type has twelve vertices. A limit of twenty faces alone would allow other competitors.
 
-## Formal statements
+## Fixed-area question
+
+[HistoricQuestion.lean](proof/HistoricQuestion.lean) imports only Mathlib. It counts extreme points and measures the boundary directly. The quantifier over competitors includes sets of zero volume.
+
+```lean
+import Mathlib.Analysis.Convex.KreinMilman
+import Mathlib.Geometry.Euclidean.Volume.Measure
+import Mathlib.Analysis.Convex.Measure
+import Mathlib.Data.Set.Card
+
+/-!
+This specification imports Mathlib alone. The number of actual vertices is
+written using finiteness and natural cardinality. The area is intrinsically
+defined. The competitor's area is compared directly to the witness's area.
+-/
+
+open MeasureTheory
+
+def IcosahedralQuestion : Prop :=
+  let E := EuclideanSpace ℝ (Fin 3)
+  let φ := (1 + Real.sqrt 5) / 2
+  let corners : Set E := {p | ∃ u v : ℝ,
+    (u = 1 ∨ u = -1) ∧ (v = 1 ∨ v = -1) ∧
+      (p = !₂[0, u, v*φ] ∨ p = !₂[u, v*φ, 0] ∨ p = !₂[v*φ, 0, u])}
+  let area := fun K : Set E => Measure.euclideanHausdorffMeasure 2 (frontier K)
+  ∀ a : ℝ, 0 < a →
+    ∃ P : Set E,
+      IsCompact P ∧ Convex ℝ P ∧ (interior P).Nonempty ∧
+      (Set.extremePoints ℝ P).Finite ∧ (Set.extremePoints ℝ P).ncard = 12 ∧
+      (∃ r : ℝ, ∃ f : E ≃ᵢ E, 0 < r ∧ P = (fun x => f (r • x)) '' convexHull ℝ corners) ∧
+      area P = ENNReal.ofReal a ∧ 0 < volume P ∧ volume P < ⊤ ∧
+      ∀ Q : Set E, IsCompact Q → Convex ℝ Q →
+        (Set.extremePoints ℝ Q).Finite → (Set.extremePoints ℝ Q).ncard ≤ 12 →
+        area Q = area P →
+        volume Q ≤ volume P ∧ (volume Q = volume P ↔ ∃ f : E ≃ᵢ E, Q = f '' P)
+```
+
+[HistoricAnswer.lean](proof/HistoricAnswer.lean) proves this proposition from [SteinerScope.original](proof/SteinerScopeAudit.lean#L292). See the [printed statement and axioms](proof/Review/Statement.txt).
+
+## Underlying inequality and equality case
 
 [SteinerRigid.steiner](proof/SteinerRigid/Target.lean#L61) proves [Steiner.Target](proof/Steiner/Target.lean). The constant is from [Steiner.Constants](proof/Steiner/Constants.lean). The variable `n` counts maximal planar facets.
 
@@ -190,9 +233,9 @@ theorem interior_of_positive (hv : 0 < volume (hull X)) : (interior (hull X)).No
 
 </details>
 
-The [standalone question](proof/HistoricQuestion.lean) imports only Mathlib. Its [answer](proof/HistoricAnswer.lean) applies [SteinerScope.original](proof/SteinerScopeAudit.lean#L292). The fixed-area formulation uses the actual extreme points and boundary measure, including for competitors of zero volume. See also the [printed statement and axioms](proof/Review/Statement.txt).
-
 ## Source and verification
+
+The [Palomar branch](https://github.com/laurits-rognerud/steiner-icosahedron/tree/palomar) contains the module migration and three separate comparison targets. The original release and checks described below refer to [v1.0.0](https://github.com/laurits-rognerud/steiner-icosahedron/releases/tag/v1.0.0).
 
 The [reviewed source archive](verification/rebuild/Steiner-Reviewed-Lean.zip) has SHA-256 `94767fd3bbe5353d92010e720d16e46c0a6976145eeeef779e64b46d3e7eead3`. Its contents match [proof/](proof/) byte for byte. The [manifest](proof/SHA256SUMS) lists **251 files**, including **215 Lean files**. These comprise 208 project modules, three supplemental files and four Lean scripts. The manifest itself is the 252nd archive entry.
 
@@ -251,3 +294,7 @@ nanoda_bin nanoda.json < Steiner.export
 The guide describes the fixed-volume proof. Its source ZIP instructions refer to the earlier core project. The [proof outline](proof/README.md#how-the-proof-works), [supplementary review](proof/Review/Steiner-Scope-Review.md) and [replay script](proof/Review/replay.sh) are preserved in the verified snapshot.
 
 [Dependency versions, attribution and license notices](proof/THIRD_PARTY.md) · [Verification checksums](verification/SHA256SUMS)
+
+## Licence
+
+This project is licensed under the [Apache License, Version 2.0](LICENSE). See [third-party notices](proof/THIRD_PARTY.md) for the incorporated work by Jonathan Ho and the pinned dependencies.
